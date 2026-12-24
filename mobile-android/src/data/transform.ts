@@ -75,6 +75,7 @@ type RawMetric = {
   lastUpdated?: string | Date | null;
 };
 
+const TERM_START = new Date('2025-01-20T17:00:00.000Z');
 const TARGET_DATE = new Date('2029-01-20T17:00:00.000Z');
 
 export function buildCountdown(now = Date.now()) {
@@ -84,6 +85,20 @@ export function buildCountdown(now = Date.now()) {
     daysRemaining: Math.floor(totalMinutes / (60 * 24)),
     hoursRemaining: Math.floor((totalMinutes % (60 * 24)) / 60),
     minutesRemaining: totalMinutes % 60,
+  };
+}
+
+/** Countdown for the app screen: adds seconds and the share of the term served. */
+export function buildLiveCountdown(now = Date.now()) {
+  const remainingSeconds = Math.max(0, Math.floor((TARGET_DATE.getTime() - now) / 1000));
+  const term = TARGET_DATE.getTime() - TERM_START.getTime();
+  const served = (now - TERM_START.getTime()) / term;
+  return {
+    days: Math.floor(remainingSeconds / 86400),
+    hours: Math.floor((remainingSeconds % 86400) / 3600),
+    minutes: Math.floor((remainingSeconds % 3600) / 60),
+    seconds: remainingSeconds % 60,
+    progress: Math.min(1, Math.max(0, served)),
   };
 }
 
@@ -111,17 +126,31 @@ function metricFor(metrics: Record<string, RawMetric[]> | undefined, key: string
   };
 }
 
-function normalizeNews(rawNews: unknown): NewsArticle[] {
+/** Publishers sometimes put HTML into descriptions; the app shows plain text. */
+function plainText(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const text = value
+    .replace(/<\/?[a-z][^>]*>/gi, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text || null;
+}
+
+export function normalizeNews(rawNews: unknown): NewsArticle[] {
   if (!Array.isArray(rawNews)) return [];
   return rawNews
     .filter((article): article is Record<string, unknown> => Boolean(article && typeof article === 'object'))
-    .filter((article) => typeof article.title === 'string' && typeof article.url === 'string')
+    .filter((article) => typeof article.title === 'string' && typeof article.url === 'string' && /^https?:\/\//i.test(article.url))
     .map((article) => ({
-      id: Number(article.id), title: String(article.title), description: typeof article.description === 'string' ? article.description : null,
+      id: Number(article.id), title: plainText(article.title) ?? String(article.title), description: plainText(article.description),
       url: String(article.url), source: typeof article.source === 'string' ? article.source : 'Unknown source',
       author: typeof article.author === 'string' ? article.author : null,
       publishedAt: article.publishedAt ? String(article.publishedAt) : null,
-      summary: typeof article.summary === 'string' ? article.summary : null,
+      summary: plainText(article.summary),
     }));
 }
 

@@ -35,4 +35,4 @@ npm run check
 npm test
 ```
 
-The mobile application reads the production tRPC dashboard contract, renders the overview and news sections, supports quote copying and refresh, and includes countdown and economic home-screen widgets.
+The mobile application is fully native: it reads the production tRPC dashboard contract and renders Overview, News, and About screens in Ukrainian or English. Saved data stays available offline. It also includes countdown and economic home-screen widgets.

@@ -1,5 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { buildCountdown, normalizeDashboardPayload, normalizeVerifiedQuote, type DashboardSnapshot } from './transform';
+import {
+  buildCountdown,
+  extractQuoteRefreshResult,
+  normalizeDashboardPayload,
+  normalizeNews,
+  normalizeVerifiedQuote,
+  type DashboardSnapshot,
+  type NewsArticle,
+  type QuoteRefreshResult,
+} from './transform';
 import { PRODUCTION_BASE_URL } from '../config/production';
 
 export type { DashboardSnapshot, MetricCard } from './transform';
@@ -8,6 +17,8 @@ export type { DashboardSnapshot, MetricCard } from './transform';
 // installation never reuses an incomplete cached response from an older APK.
 const CACHE_KEY = 'trumpwatch.dashboard.snapshot.v5';
 const DASHBOARD_API_BASE_URL = PRODUCTION_BASE_URL;
+// The backend can be asleep, and a quote refresh waits up to 20 s upstream.
+const REQUEST_TIMEOUT_MS = 30_000;
 
 function trpcUrl(procedure: string, input?: Record<string, unknown>) {
   const inputParam = input ? `?input=${encodeURIComponent(JSON.stringify({ json: input }))}` : '?input=%7B%22json%22%3Anull%7D';
@@ -16,13 +27,32 @@ function trpcUrl(procedure: string, input?: Record<string, unknown>) {
 
 type TrpcEnvelope = { result?: { data?: { json?: unknown } } };
 
-async function requestEnvelope(procedure: string, input?: Record<string, unknown>): Promise<TrpcEnvelope> {
-  const response = await fetch(trpcUrl(procedure, input), { headers: { Accept: 'application/json' } });
-  if (!response.ok) throw new Error(`Сервер повернув помилку ${response.status}.`);
-  return await response.json() as TrpcEnvelope;
+async function request(url: string, init?: RequestInit): Promise<TrpcEnvelope> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetch(url, { ...init, signal: controller.signal });
+    if (!response.ok) throw new Error(`Сервер повернув помилку ${response.status}.`);
+    return await response.json() as TrpcEnvelope;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
-async function readCache(): Promise<DashboardSnapshot | null> {
+function requestEnvelope(procedure: string, input?: Record<string, unknown>) {
+  return request(trpcUrl(procedure, input), { headers: { Accept: 'application/json' } });
+}
+
+function mutate(procedure: string, input: Record<string, unknown> | null = null) {
+  return request(`${DASHBOARD_API_BASE_URL}/api/trpc/${procedure}`, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ json: input }),
+  });
+}
+
+/** The last snapshot stored on this device, or null when there is none. */
+export async function readCache(): Promise<DashboardSnapshot | null> {
   const raw = await AsyncStorage.getItem(CACHE_KEY);
   if (!raw) return null;
   try {
@@ -50,4 +80,17 @@ export async function getDashboardSnapshot(): Promise<DashboardSnapshot> {
 export async function getCachedDashboardSnapshot(): Promise<DashboardSnapshot> {
   const cached = await readCache();
   return cached ?? { countdown: buildCountdown(), metrics: [], governmentMetrics: [], news: [], quote: null, notifications: [], apiStatus: { fred: null, newsApi: null, quotesApi: null, dataGov: null }, updatedAt: new Date().toISOString(), source: 'cache' };
+}
+
+export async function fetchNews(limit = 30): Promise<NewsArticle[]> {
+  const envelope = await requestEnvelope('dashboard.getNews', { limit });
+  return normalizeNews(envelope.result?.data?.json);
+}
+
+export async function refreshQuote(): Promise<QuoteRefreshResult> {
+  return extractQuoteRefreshResult(await mutate('dashboard.refreshQuote'));
+}
+
+export async function reportBrokenLink(article: Pick<NewsArticle, 'id' | 'url'>): Promise<void> {
+  await mutate('dashboard.reportBrokenLink', { articleId: article.id, articleUrl: article.url });
 }

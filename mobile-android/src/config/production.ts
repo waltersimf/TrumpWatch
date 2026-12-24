@@ -10,5 +10,3 @@ function normalizeBaseUrl(value: string | undefined): string {
 export const PRODUCTION_BASE_URL = normalizeBaseUrl(
   Constants.expoConfig?.extra?.dashboardApiBaseUrl as string | undefined
 );
-
-export const PRODUCTION_WEB_URL = `${PRODUCTION_BASE_URL}/`;
