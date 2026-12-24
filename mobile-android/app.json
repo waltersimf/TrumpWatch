@@ -5,7 +5,7 @@
     "owner": "waltersimf",
     "version": "1.1.0",
     "extra": {
-      "dashboardApiBaseUrl": "https://trumpdash-njn2ba2j.manus.space",
+      "siteUrl": "https://waltersimf.github.io/TrumpWatch",
       "eas": {
         "projectId": "e7831f00-229d-4960-b5b5-4bc874fbd083"
       }
@@ -17,7 +17,7 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "space.manus.trumpwatch",
+      "package": "io.github.waltersimf.trumpwatch",
       "versionCode": 4,
       "permissions": [
         "android.permission.INTERNET"

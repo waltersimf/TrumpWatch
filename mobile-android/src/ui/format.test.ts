@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildLiveCountdown, normalizeDashboardPayload, normalizeNews } from '../data/transform';
-import { filterNews, formatMetric, formatPercent, formatPeriod, isServerDataStale } from './format';
+import { buildLiveCountdown } from '../data/transform';
+import { filterNews, formatMetric, formatPercent, formatPeriod, isOutdated } from './format';
 import { daysLabel, languageFor, strings } from './i18n';
 
 const metric = (key: string, value: string | null, unit: string, date: string) => ({ key, label: key, value, unit, date });
@@ -44,39 +44,21 @@ describe('metric formatting', () => {
   });
 });
 
-describe('news', () => {
-  const news = normalizeNews([
-    { id: 1, title: 'Tariff news', url: 'https://a.news/1', source: 'Reuters' },
-    { id: 2, title: 'Other', url: 'https://a.news/2', summary: 'About TARIFFS' },
-    { id: 3, title: 'Unsafe', url: 'javascript:alert(1)' },
-  ]);
+describe('news search', () => {
+  const article = { title: 'Tariff news', description: null, url: 'https://a.news/1', source: 'ProPublica', publishedAt: null };
+  const news = [article, { ...article, title: 'Other', description: 'About TARIFFS', source: 'KFF Health News' }];
 
-  it('drops links that are not web addresses', () => {
-    expect(news.map((article) => article.id)).toEqual([1, 2]);
-  });
-
-  it('shows descriptions as plain text', () => {
-    const [article] = normalizeNews([{ id: 1, title: 'A &amp; B', url: 'https://a.news/1', description: '<p>Costs < $5 &quot;now&quot;</p>' }]);
-    expect(article).toMatchObject({ title: 'A & B', description: 'Costs < $5 "now"', summary: null });
-  });
-
-  it('searches titles, summaries and sources', () => {
+  it('covers titles, descriptions and sources', () => {
     expect(filterNews(news, ' tariff ')).toHaveLength(2);
-    expect(filterNews(news, 'reuters')).toHaveLength(1);
+    expect(filterNews(news, 'propublica')).toHaveLength(1);
     expect(filterNews(news, '')).toHaveLength(2);
   });
 });
 
-describe('server freshness', () => {
-  const now = Date.parse('2026-12-24T07:30:00Z');
-  const snapshot = (lastSuccessfulFetch: string) =>
-    normalizeDashboardPayload({ result: { data: { json: { apiStatus: { newsApi: { status: 'healthy', lastSuccessfulFetch } } } } } }, now);
-
-  it('detects a backend that has just been woken up', () => {
-    expect(isServerDataStale(snapshot('2026-12-19T03:02:26Z'), now)).toBe(true);
-    expect(isServerDataStale(snapshot('2026-12-24T07:20:00Z'), now)).toBe(false);
-    expect(isServerDataStale({ ...snapshot('2026-12-19T03:02:26Z'), source: 'cache' }, now)).toBe(false);
-  });
+it('notices when the hourly collection has stopped', () => {
+  const now = Date.parse('2026-12-24T08:00:00Z');
+  expect(isOutdated({ updatedAt: '2026-12-23T07:00:00Z' }, now)).toBe(true);
+  expect(isOutdated({ updatedAt: '2026-12-24T05:00:00Z' }, now)).toBe(false);
 });
 
 describe('language', () => {

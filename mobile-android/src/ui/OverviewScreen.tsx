@@ -63,15 +63,14 @@ function MetricRow({ metric }: { metric: MetricCard }) {
 }
 
 function QuoteSection({ dashboard }: { dashboard: Dashboard }) {
-  const { quote, quoteState, nextQuote } = dashboard;
+  const { quote, nextQuote } = dashboard;
   const [copyLabel, setCopyLabel] = useState(t.copy);
-  const loading = quoteState === 'loading';
 
   useEffect(() => setCopyLabel(t.copy), [quote]);
 
   const copy = async () => {
     if (!quote) return;
-    const copied = await Clipboard.setStringAsync(quote.quoteText).catch(() => false);
+    const copied = await Clipboard.setStringAsync(quote.text).catch(() => false);
     setCopyLabel(copied ? t.copied : t.copyFailed);
   };
 
@@ -80,27 +79,27 @@ function QuoteSection({ dashboard }: { dashboard: Dashboard }) {
       <SectionTitle>{t.quote}</SectionTitle>
       {quote ? (
         <>
-          <Text style={styles.quote}>“{quote.quoteText}”</Text>
-          {quote.source ? <Text style={styles.caption}>{t.source}: {quote.source}</Text> : null}
+          <Text style={styles.quote}>“{quote.text}”</Text>
+          <Text style={styles.caption}>{t.source}: What Does Trump Think</Text>
         </>
       ) : (
         <Text style={styles.body}>{t.quoteUnavailable}</Text>
       )}
-      {quoteState === 'noOther' || quoteState === 'failed' ? (
-        <Text accessibilityLiveRegion="polite" style={styles.quoteNotice}>
-          {quoteState === 'noOther' ? t.quoteNoOther : t.quoteFailed}
-        </Text>
-      ) : null}
       <View style={styles.actions}>
-        {quote ? <Button label={copyLabel} onPress={() => void copy()} /> : null}
-        <Button label={loading ? t.quoteLoading : t.anotherQuote} disabled={loading} onPress={() => void nextQuote()} />
+        {quote ? (
+          <>
+            <Button label={copyLabel} onPress={() => void copy()} />
+            <Button label={t.anotherQuote} onPress={nextQuote} />
+          </>
+        ) : null}
       </View>
     </View>
   );
 }
 
 export function OverviewScreen({ dashboard, onShowNews }: { dashboard: Dashboard; onShowNews: () => void }) {
-  const { snapshot, news, refreshing, refresh, failed } = dashboard;
+  const { snapshot, refreshing, refresh, failed } = dashboard;
+  const news = snapshot?.news ?? [];
   return (
     <ScrollView
       contentContainerStyle={contentStyle}
@@ -118,13 +117,13 @@ export function OverviewScreen({ dashboard, onShowNews }: { dashboard: Dashboard
             <>
               <SectionTitle>{t.government}</SectionTitle>
               {snapshot.governmentMetrics.map((metric) => (
-                <MetricRow key={metric.key} metric={{ ...metric, label: metric.name }} />
+                <MetricRow key={metric.key} metric={metric} />
               ))}
             </>
           ) : null}
           <QuoteSection dashboard={dashboard} />
           <SectionTitle>{t.latestNews}</SectionTitle>
-          {news.length ? news.slice(0, 3).map((article) => <NewsItem key={article.id} article={article} compact />) : (
+          {news.length ? news.slice(0, 3).map((article) => <NewsItem key={article.url} article={article} compact />) : (
             <Text style={styles.body}>{t.noNews}</Text>
           )}
           {news.length > 3 ? <View style={styles.actions}><Button label={t.allNews} onPress={onShowNews} /></View> : null}
@@ -157,7 +156,6 @@ const styles = StyleSheet.create({
   metricValue: { color: colors.text, fontSize: 22, fontWeight: '700', fontVariant: ['tabular-nums'] },
   body: { color: colors.secondary, fontSize: 16, lineHeight: 24 },
   quote: { color: colors.text, fontSize: 20, lineHeight: 30, marginBottom: 8 },
-  quoteNotice: { color: colors.warning, fontSize: 14, lineHeight: 20, marginTop: 8 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 16 },
   spinner: { marginTop: 48 },
 });

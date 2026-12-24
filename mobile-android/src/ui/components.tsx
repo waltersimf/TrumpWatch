@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { reportBrokenLink } from '../data/dashboard';
-import type { NewsArticle } from '../data/transform';
-import { formatDateTime } from './format';
+import { brokenLinkReportUrl, type NewsArticle } from '../data/transform';
+import { formatDateTime, isOutdated } from './format';
 import { t } from './i18n';
 import { colors } from './theme';
 import type { Dashboard } from './useDashboard';
@@ -33,6 +32,13 @@ export function Button({ label, onPress, disabled = false }: { label: string; on
 export function ConnectionNotice({ dashboard }: { dashboard: Dashboard }) {
   const { snapshot, failed, refresh, refreshing } = dashboard;
   const offline = snapshot?.source === 'cache' && dashboard.settled;
+  if (snapshot && !offline && isOutdated(snapshot)) {
+    return (
+      <View style={styles.notice}>
+        <Text style={styles.noticeText}>{t.outdated} {formatDateTime(snapshot.updatedAt)}.</Text>
+      </View>
+    );
+  }
   if (!offline && !failed) return null;
   return (
     <View accessibilityLiveRegion="polite" style={styles.notice}>
@@ -47,20 +53,11 @@ export function ConnectionNotice({ dashboard }: { dashboard: Dashboard }) {
 function confirmReport(article: NewsArticle) {
   Alert.alert(t.reportTitle, t.reportBody, [
     { text: t.cancel, style: 'cancel' },
-    {
-      text: t.send,
-      onPress: () => {
-        void reportBrokenLink(article).then(
-          () => Alert.alert(t.reportSent),
-          () => Alert.alert(t.reportFailed)
-        );
-      },
-    },
+    { text: t.send, onPress: () => openLink(brokenLinkReportUrl(article)) },
   ]);
 }
 
 export function NewsItem({ article, compact = false }: { article: NewsArticle; compact?: boolean }) {
-  const text = article.summary ?? article.description;
   return (
     <View style={styles.newsItem}>
       <Pressable
@@ -74,12 +71,7 @@ export function NewsItem({ article, compact = false }: { article: NewsArticle; c
           {article.publishedAt ? `  ${formatDateTime(article.publishedAt)}` : ''}
         </Text>
         <Text style={styles.newsTitle}>{article.title}</Text>
-        {!compact && text ? (
-          <Text style={styles.newsText}>
-            {article.summary ? <Text style={styles.newsSummaryLabel}>{t.aiSummary}: </Text> : null}
-            {text}
-          </Text>
-        ) : null}
+        {!compact && article.description ? <Text style={styles.newsText}>{article.description}</Text> : null}
       </Pressable>
       {compact ? null : (
         <Pressable
@@ -110,7 +102,6 @@ const styles = StyleSheet.create({
   newsSource: { color: colors.red, fontWeight: '600' },
   newsTitle: { color: colors.text, fontSize: 17, lineHeight: 24, fontWeight: '600' },
   newsText: { color: colors.secondary, fontSize: 15, lineHeight: 22 },
-  newsSummaryLabel: { color: colors.blue, fontWeight: '600' },
   report: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
   reportLabel: { color: colors.muted, fontSize: 13 },
 });

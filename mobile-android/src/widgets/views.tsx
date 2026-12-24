@@ -6,6 +6,7 @@ import {
   type WidgetInfo,
 } from 'react-native-android-widget';
 import type { DashboardSnapshot, MetricCard } from '../data/dashboard';
+import { buildLiveCountdown } from '../data/transform';
 
 const colors = {
   surface: '#101D33',
@@ -20,7 +21,8 @@ const colors = {
 } as const;
 
 type WidgetProps = {
-  snapshot: DashboardSnapshot;
+  /** Null until the app has downloaded data for the first time. */
+  snapshot: DashboardSnapshot | null;
   widgetInfo?: WidgetInfo;
 };
 
@@ -69,9 +71,9 @@ function MetricLine({ metric, large }: { metric: MetricCard; large: boolean }) {
   );
 }
 
-export function CountdownWidgetView({ snapshot, widgetInfo }: WidgetProps) {
+export function CountdownWidgetView({ widgetInfo }: Pick<WidgetProps, 'widgetInfo'>) {
   const isLarge = (widgetInfo?.width ?? 0) >= 280 || (widgetInfo?.height ?? 0) >= 160;
-  const { daysRemaining, hoursRemaining, minutesRemaining } = snapshot.countdown;
+  const { days, hours, minutes } = buildLiveCountdown();
 
   return (
     <FlexWidget
@@ -88,15 +90,15 @@ export function CountdownWidgetView({ snapshot, widgetInfo }: WidgetProps) {
         style={{ flex: 1, width: 'match_parent', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
       >
         <FlexWidget style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <TextWidget text={String(daysRemaining ?? '—')} style={{ color: colors.white, fontSize: isLarge ? 52 : 40, fontWeight: 'bold', textAlign: 'center' }} />
+          <TextWidget text={String(days)} style={{ color: colors.white, fontSize: isLarge ? 52 : 40, fontWeight: 'bold', textAlign: 'center' }} />
           <TextWidget text="ДНІВ" style={{ color: colors.red, fontSize: 11, fontWeight: 'bold', letterSpacing: 0.8, textAlign: 'center', paddingTop: 3 }} />
         </FlexWidget>
         <FlexWidget style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <TextWidget text={String(hoursRemaining ?? '—').padStart(2, '0')} style={{ color: colors.white, fontSize: isLarge ? 34 : 28, fontWeight: 'bold', textAlign: 'center' }} />
+          <TextWidget text={String(hours).padStart(2, '0')} style={{ color: colors.white, fontSize: isLarge ? 34 : 28, fontWeight: 'bold', textAlign: 'center' }} />
           <TextWidget text="ГОД" style={{ color: colors.muted, fontSize: 10, fontWeight: 'bold', letterSpacing: 0.7, textAlign: 'center', paddingTop: 4 }} />
         </FlexWidget>
         <FlexWidget style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <TextWidget text={String(minutesRemaining ?? '—').padStart(2, '0')} style={{ color: colors.blue, fontSize: isLarge ? 34 : 28, fontWeight: 'bold', textAlign: 'center' }} />
+          <TextWidget text={String(minutes).padStart(2, '0')} style={{ color: colors.blue, fontSize: isLarge ? 34 : 28, fontWeight: 'bold', textAlign: 'center' }} />
           <TextWidget text="ХВ" style={{ color: colors.muted, fontSize: 10, fontWeight: 'bold', letterSpacing: 0.7, textAlign: 'center', paddingTop: 4 }} />
         </FlexWidget>
       </FlexWidget>
@@ -113,7 +115,8 @@ export function CountdownWidgetView({ snapshot, widgetInfo }: WidgetProps) {
 
 export function EconomyWidgetView({ snapshot, widgetInfo }: WidgetProps) {
   const isLarge = (widgetInfo?.width ?? 0) >= 280 || (widgetInfo?.height ?? 0) >= 180;
-  const metrics = snapshot.metrics.slice(0, 3);
+  const metrics = snapshot?.metrics.slice(0, 3) ?? [];
+  const live = snapshot?.source === 'live';
 
   return (
     <FlexWidget
@@ -123,7 +126,7 @@ export function EconomyWidgetView({ snapshot, widgetInfo }: WidgetProps) {
     >
       <FlexWidget style={{ flexDirection: 'row', justifyContent: 'space-between', width: 'match_parent' }}>
         <TextWidget text="ЕКОНОМІКА" style={{ color: colors.red, fontSize: 13, fontWeight: 'bold', letterSpacing: 1.1 }} />
-        <TextWidget text={snapshot.source === 'cache' ? 'КЕШ' : 'LIVE'} style={{ color: snapshot.source === 'cache' ? colors.mutedDark : colors.blue, fontSize: 10, fontWeight: 'bold', letterSpacing: 0.8 }} />
+        <TextWidget text={live ? 'LIVE' : 'КЕШ'} style={{ color: live ? colors.blue : colors.mutedDark, fontSize: 10, fontWeight: 'bold', letterSpacing: 0.8 }} />
       </FlexWidget>
       <FlexWidget style={{ flex: 1, width: 'match_parent', flexDirection: 'column', justifyContent: 'space-between', paddingTop: 6 }}>
         {metrics.length ? metrics.map((metric) => <MetricLine key={metric.key} metric={metric} large={isLarge} />) : (

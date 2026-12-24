@@ -1,0 +1,296 @@
+{
+  "economy": [],
+  "government": [
+    {
+      "key": "FEDERAL_DEBT",
+      "name": "Total Public Debt Outstanding",
+      "unit": "Trillions of USD",
+      "value": "40.87",
+      "date": "2026-12-22",
+      "sourceUrl": "https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/debt-to-the-penny"
+    },
+    {
+      "key": "FEDERAL_OUTLAYS",
+      "name": "Federal Outlays (FYTD)",
+      "unit": "Trillions of USD",
+      "value": "1.31",
+      "date": "2026-11-30",
+      "sourceUrl": "https://fiscaldata.treasury.gov/datasets/monthly-treasury-statement/summary-of-receipts-and-outlays-of-the-u-s-government"
+    }
+  ],
+  "news": [
+    {
+      "title": "Taking Stock of the Trump Administration’s Impact on America’s Health",
+      "description": "Rising rates of HIV, delayed cancer treatment, and a further resurgence of vaccine-preventable diseases could be on the horizon, a KFF Health News analysis shows.",
+      "url": "https://kffhealthnews.org/public-health/trump-health-policies-effects-rfk-transgender-hiv-dei-vaccines-abortion-immigrants-food/",
+      "publishedAt": "2026-12-23T15:53:30.000Z",
+      "source": "KFF Health News"
+    },
+    {
+      "title": "Fit To Fly? ICE Doesn’t Always Check, Leading to Botched Deportations and Sicker Detainees",
+      "description": "As the Trump administration has ramped up immigrant deportations, a KFF Health News investigation finds that officials are not caring for migrants before travel, putting them at risk of serious health complications in transit.",
+      "url": "https://kffhealthnews.org/public-health/ice-trump-deportation-flights-immigrant-detainees-travel-medical-checks-health-risks/",
+      "publishedAt": "2026-12-23T10:00:00.000Z",
+      "source": "KFF Health News"
+    },
+    {
+      "title": "We Found the Crypto Wallets Used to Funnel Hundreds of Millions to Trump and His Sons",
+      "description": null,
+      "url": "https://www.propublica.org/article/trump-crypto-transactions-world-liberty-financial",
+      "publishedAt": "2026-12-22T21:55:00.000Z",
+      "source": "ProPublica"
+    },
+    {
+      "title": "What Congress can – and can’t – do to investigate the Trump administration",
+      "description": "Faced with resistance from the Trump administration, how can the new Democratic Congress exercise its oversight powers effectively? By prioritizing substance over theatrics, writes a legal scholar.",
+      "url": "https://theconversation.com/what-congress-can-and-cant-do-to-investigate-the-trump-administration-297042",
+      "publishedAt": "2026-12-22T16:31:46.000Z",
+      "source": "The Conversation"
+    },
+    {
+      "title": "Listen: California Sues Trump Administration Over Billions of Withheld Medicaid Dollars",
+      "description": "Most of the money pays for a program that helps elderly and disabled people.",
+      "url": "https://kffhealthnews.org/medicaid/listen-california-sues-trump-administration-over-billions-of-withheld-medicaid-dollars/",
+      "publishedAt": "2026-12-22T10:00:00.000Z",
+      "source": "KFF Health News"
+    },
+    {
+      "title": "Utah Leaders Promised a Refuge for Immigrants. They’ve Aided Trump’s Mass Deportation Effort.",
+      "description": null,
+      "url": "https://www.propublica.org/article/utah-compact-immigrants-ice-detention",
+      "publishedAt": "2026-12-18T10:30:00.000Z",
+      "source": "ProPublica"
+    },
+    {
+      "title": "European Union Hits Donald Trump Jr.’s Wedding Benefactor With Sanctions",
+      "description": null,
+      "url": "https://www.propublica.org/article/kremlev-banned-european-union-sanctions",
+      "publishedAt": "2026-12-17T18:50:00.000Z",
+      "source": "ProPublica"
+    },
+    {
+      "title": "By nixing ‘friendly fire’ in favor of ‘incorrect targeting,’ the Pentagon’s rhetorical whiplash is on full display",
+      "description": "The Trump administration has made a virtue of blunt speech. But its oscillation between aggressive branding and sterile bureaucratic jargon reflects a tendency to dodge responsibility.",
+      "url": "https://theconversation.com/by-nixing-friendly-fire-in-favor-of-incorrect-targeting-the-pentagons-rhetorical-whiplash-is-on-full-display-299160",
+      "publishedAt": "2026-12-17T13:48:38.000Z",
+      "source": "The Conversation"
+    },
+    {
+      "title": "Executive Order 14444: Providing for the Closing of Executive Departments and Agencies of the Federal Government on December 24, 2026",
+      "description": "Signed by President Donald Trump on December 11, 2026.",
+      "url": "https://www.federalregister.gov/documents/2026/12/17/2026-25792/providing-for-the-closing-of-executive-departments-and-agencies-of-the-federal-government-on",
+      "publishedAt": "2026-12-17T12:00:00.000Z",
+      "source": "Federal Register"
+    },
+    {
+      "title": "Executive Order 14443: Establishing the National Compact To Defeat Violent Crime",
+      "description": "Signed by President Donald Trump on December 10, 2026.",
+      "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25680/establishing-the-national-compact-to-defeat-violent-crime",
+      "publishedAt": "2026-12-16T12:00:00.000Z",
+      "source": "Federal Register"
+    },
+    {
+      "title": "Memorandum: Authorizing the General Services Administration To Construct, Maintain, and Operate the Douglas Commercial Land Port of Entry",
+      "description": "Signed by President Donald Trump.",
+      "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25681/authorizing-the-general-services-administration-to-construct-maintain-and-operate-the-douglas",
+      "publishedAt": "2026-12-16T12:00:00.000Z",
+      "source": "Federal Register"
+    },
+    {
+      "title": "Trump and Xi’s G20 dinner signals calm, but US-China tensions aren’t going away",
+      "description": "With questions over tariffs, AI chips, rare earths and Taiwan still unresolved, the US-China rivalry is as sharp as ever.",
+      "url": "https://theconversation.com/trump-and-xis-g20-dinner-signals-calm-but-us-china-tensions-arent-going-away-299267",
+      "publishedAt": "2026-12-16T05:36:28.000Z",
+      "source": "The Conversation"
+    },
+    {
+      "title": "Executive Order 14442: Protecting Americans From Foreign Extremism",
+      "description": "Signed by President Donald Trump on December 9, 2026.",
+      "url": "https://www.federalregister.gov/documents/2026/12/15/2026-25588/protecting-americans-from-foreign-extremism",
+      "publishedAt": "2026-12-15T12:00:00.000Z",
+      "source": "Federal Register"
+    },
+    {
+      "title": "As Xi and Trump prepare to meet again, China’s exports to the world are up 30%. Here’s why",
+      "description": "The world’s growing dependence on Chinese manufacturing matters well beyond the United States.",
+      "url": "https://theconversation.com/as-xi-and-trump-prepare-to-meet-again-chinas-exports-to-the-world-are-up-30-heres-why-298724",
+      "publishedAt": "2026-12-14T18:49:11.000Z",
+      "source": "The Conversation"
+    },
+    {
+      "title": "Executive Order 14441: Providing an Order of Succession Within the Department of Justice",
+      "description": "Signed by President Donald Trump on December 9, 2026.",
+      "url": "https://www.federalregister.gov/documents/2026/12/14/2026-25444/providing-an-order-of-succession-within-the-department-of-justice",
+      "publishedAt": "2026-12-14T12:00:00.000Z",
+      "source": "Federal Register"
+    },
+    {
+      "title": "Trump’s Miami G20 is changing who gets a seat at the table – and on what terms",
+      "description": "Ukraine and South Africa won’t be there this year. Nor will the UN, IMF or World Bank.",
+      "url": "https://theconversation.com/trumps-miami-g20-is-changing-who-gets-a-seat-at-the-table-and-on-what-terms-298290",
+      "publishedAt": "2026-12-10T14:53:39.000Z",
+      "source": "The Conversation"
+    },
+    {
+      "title": "View from The Hill: Albanese readies for Trump’s G20, in a trip on the fly",
+      "description": "The upcoming G20 itself is shaping up as potentially somewhat chaotic, given its host leaving Albanese a man in a hurry on his trip.",
+      "url": "https://theconversation.com/view-from-the-hill-albanese-readies-for-trumps-g20-in-a-trip-on-the-fly-297523",
+      "publishedAt": "2026-12-10T06:51:46.000Z",
+      "source": "The Conversation"
+    },
+    {
+      "title": "Donald Trump threatens to withdraw US troops from allied countries – does he mean it?",
+      "description": "Donald Trump has threatened to pull US troops out of Europe and other allied countries.",
+      "url": "https://theconversation.com/donald-trump-threatens-to-withdraw-us-troops-from-allied-countries-does-he-mean-it-298749",
+      "publishedAt": "2026-12-09T14:39:03.000Z",
+      "source": "The Conversation"
+    },
+    {
+      "title": "Proclamation: National Pearl Harbor Remembrance Day, 2026",
+      "description": "Signed by President Donald Trump on December 4, 2026.",
+      "url": "https://www.federalregister.gov/documents/2026/12/09/2026-25041/national-pearl-harbor-remembrance-day-2026",
+      "publishedAt": "2026-12-09T12:00:00.000Z",
+      "source": "Federal Register"
+    },
+    {
+      "title": "Executive Order 14440: Renaming Geographic Features in the State of California To Preserve the Legacy of American Icon John Wayne",
+      "description": "Signed by President Donald Trump on December 4, 2026.",
+      "url": "https://www.federalregister.gov/documents/2026/12/09/2026-25042/renaming-geographic-features-in-the-state-of-california-to-preserve-the-legacy-of-american-icon-john",
+      "publishedAt": "2026-12-09T12:00:00.000Z",
+      "source": "Federal Register"
+    },
+    {
+      "title": "Determination: Presidential Determination Pursuant to Section 907 of the FREEDOM Support Act",
+      "description": "Signed by President Donald Trump on December 1, 2026.",
+      "url": "https://www.federalregister.gov/documents/2026/12/08/2026-24970/presidential-determination-pursuant-to-section-907-of-the-freedom-support-act",
+      "publishedAt": "2026-12-08T12:00:00.000Z",
+      "source": "Federal Register"
+    },
+    {
+      "title": "Proclamation: Granting Pardon to Joe Louis",
+      "description": "Signed by President Donald Trump on December 2, 2026.",
+      "url": "https://www.federalregister.gov/documents/2026/12/08/2026-24997/granting-pardon-to-joe-louis",
+      "publishedAt": "2026-12-08T12:00:00.000Z",
+      "source": "Federal Register"
+    },
+    {
+      "title": "Trump is embracing crypto – an industry that undermines America’s diplomatic prowess",
+      "description": "Cryptocurrencies have blunted the effectiveness of sanctions and could chip away at dollar dominance.",
+      "url": "https://theconversation.com/trump-is-embracing-crypto-an-industry-that-undermines-americas-diplomatic-prowess-291636",
+      "publishedAt": "2026-12-07T13:19:25.000Z",
+      "source": "The Conversation"
+    },
+    {
+      "title": "How Republicans’ lame-duck push to confirm Trump’s federal court nominees hurts the courts",
+      "description": "The Republican rush to confirm federal judges reflects a willingness by both parties to prioritize immediate partisan advantage over the long-term health of the judiciary.",
+      "url": "https://theconversation.com/how-republicans-lame-duck-push-to-confirm-trumps-federal-court-nominees-hurts-the-courts-297094",
+      "publishedAt": "2026-12-03T13:39:34.000Z",
+      "source": "The Conversation"
+    },
+    {
+      "title": "America voting against Trump is not a move ‘to the left’",
+      "description": "Claiming the midterm election’s Democratic victories were a move ‘to the left’ implies that the two political parties’ positions are ideologically coherent and historically consistent. They’re not.",
+      "url": "https://theconversation.com/america-voting-against-trump-is-not-a-move-to-the-left-297473",
+      "publishedAt": "2026-12-03T13:39:25.000Z",
+      "source": "The Conversation"
+    },
+    {
+      "title": "Notice: Continuation of the National Emergency With Respect to Serious Human Rights Abuse and Corruption",
+      "description": "Signed by President Donald Trump on November 30, 2026.",
+      "url": "https://www.federalregister.gov/documents/2026/12/03/2026-24614/continuation-of-the-national-emergency-with-respect-to-serious-human-rights-abuse-and-corruption",
+      "publishedAt": "2026-12-03T12:00:00.000Z",
+      "source": "Federal Register"
+    },
+    {
+      "title": "Notice: Continuation of the National Emergency With Respect to the Global Illicit Drug Trade",
+      "description": "Signed by President Donald Trump on November 30, 2026.",
+      "url": "https://www.federalregister.gov/documents/2026/12/03/2026-24615/continuation-of-the-national-emergency-with-respect-to-the-global-illicit-drug-trade",
+      "publishedAt": "2026-12-03T12:00:00.000Z",
+      "source": "Federal Register"
+    },
+    {
+      "title": "What the election of a right-wing coalition in Spain will mean for relations with the US and Nato",
+      "description": "Donald Trump hailed the election result as ‘great news’.",
+      "url": "https://theconversation.com/what-the-election-of-a-right-wing-coalition-in-spain-will-mean-for-relations-with-the-us-and-nato-298162",
+      "publishedAt": "2026-12-02T14:26:54.000Z",
+      "source": "The Conversation"
+    },
+    {
+      "title": "Determination: Presidential Determination With Respect to the Efforts of Foreign Governments Regarding Trafficking in Persons",
+      "description": "Signed by President Donald Trump on November 20, 2026.",
+      "url": "https://www.federalregister.gov/documents/2026/12/02/2026-24498/presidential-determination-with-respect-to-the-efforts-of-foreign-governments-regarding-trafficking",
+      "publishedAt": "2026-12-02T12:00:00.000Z",
+      "source": "Federal Register"
+    },
+    {
+      "title": "Determination: Presidential Determination on Eligibility of the Syrian Arab Republic To Receive Defense Articles and Defense Services Under the Foreign Assistance Act of 1961 and the Arms Export Control Act",
+      "description": "Signed by President Donald Trump on November 20, 2026.",
+      "url": "https://www.federalregister.gov/documents/2026/12/02/2026-24499/presidential-determination-on-eligibility-of-the-syrian-arab-republic-to-receive-defense-articles",
+      "publishedAt": "2026-12-02T12:00:00.000Z",
+      "source": "Federal Register"
+    },
+    {
+      "title": "Proclamation: Thanksgiving Day, 2026",
+      "description": "Signed by President Donald Trump on November 24, 2026.",
+      "url": "https://www.federalregister.gov/documents/2026/12/02/2026-24500/thanksgiving-day-2026",
+      "publishedAt": "2026-12-02T12:00:00.000Z",
+      "source": "Federal Register"
+    },
+    {
+      "title": "Memorandum: Expeditious Enforcement of Capital Sentences and the Pursuit of Justice for Victims of Heinous Crimes",
+      "description": "Signed by President Donald Trump on November 23, 2026.",
+      "url": "https://www.federalregister.gov/documents/2026/11/27/2026-24236/expeditious-enforcement-of-capital-sentences-and-the-pursuit-of-justice-for-victims-of-heinous",
+      "publishedAt": "2026-11-27T12:00:00.000Z",
+      "source": "Federal Register"
+    },
+    {
+      "title": "Can the International Criminal Court survive Trump’s attacks – and hold world leaders to account?",
+      "description": "The trial of former president of the Philippines, Rodrigo Duterte, comes at a precarious moment for the International Criminal Court, as the US ramps up its efforts to undermine the institution.",
+      "url": "https://theconversation.com/can-the-international-criminal-court-survive-trumps-attacks-and-hold-world-leaders-to-account-297530",
+      "publishedAt": "2026-11-26T11:10:07.000Z",
+      "source": "The Conversation"
+    },
+    {
+      "title": "Proclamation: National Adoption Month, 2026",
+      "description": "Signed by President Donald Trump on November 20, 2026.",
+      "url": "https://www.federalregister.gov/documents/2026/11/25/2026-24113/national-adoption-month-2026",
+      "publishedAt": "2026-11-25T12:00:00.000Z",
+      "source": "Federal Register"
+    },
+    {
+      "title": "Executive Order 14439: Protecting the Executive's Privileges and Enhancing Efficiencies in Federal Contracting",
+      "description": "Signed by President Donald Trump on November 20, 2026.",
+      "url": "https://www.federalregister.gov/documents/2026/11/25/2026-24114/protecting-the-executives-privileges-and-enhancing-efficiencies-in-federal-contracting",
+      "publishedAt": "2026-11-25T12:00:00.000Z",
+      "source": "Federal Register"
+    },
+    {
+      "title": "Trump had 4 reasons to ‘convince’ Nvidia to rehire Jensen Huang. Here’s why it matters globally",
+      "description": "Who’s leading Nvidia matters well beyond the US – including the speed at which data centres are built worldwide.",
+      "url": "https://theconversation.com/trump-had-4-reasons-to-convince-nvidia-to-rehire-jensen-huang-heres-why-it-matters-globally-297377",
+      "publishedAt": "2026-11-24T04:57:18.000Z",
+      "source": "The Conversation"
+    },
+    {
+      "title": "Proclamation: Veterans Day, 2026",
+      "description": "Signed by President Donald Trump on November 10, 2026.",
+      "url": "https://www.federalregister.gov/documents/2026/11/16/2026-23348/veterans-day-2026",
+      "publishedAt": "2026-11-16T12:00:00.000Z",
+      "source": "Federal Register"
+    },
+    {
+      "title": "Determination: Presidential Determination Concerning Wildfire Suppression Activities in the United States",
+      "description": "Signed by President Donald Trump on November 10, 2026.",
+      "url": "https://www.federalregister.gov/documents/2026/11/16/2026-23349/presidential-determination-concerning-wildfire-suppression-activities-in-the-united-states",
+      "publishedAt": "2026-11-16T12:00:00.000Z",
+      "source": "Federal Register"
+    },
+    {
+      "title": "Determination: Presidential Determination Pursuant to Section 1245(d)(4)(B) and (C) of the National Defense Authorization Act for Fiscal Year 2012",
+      "description": "Signed by President Donald Trump on October 28, 2026.",
+      "url": "https://www.federalregister.gov/documents/2026/11/13/2026-23233/presidential-determination-pursuant-to-section-1245d4b-and-c-of-the-national-defense-authorization",
+      "publishedAt": "2026-11-13T12:00:00.000Z",
+      "source": "Federal Register"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+name: Collect data and publish
+
+on:
+  schedule:
+    # Not at the start of the hour, when GitHub is busiest and may skip runs.
+    - cron: "17 * * * *"
+  push:
+    branches: [main]
+    paths-ignore: ["mobile-android/**", "notes/**", "**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # commits data/state.json
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check the code
+        if: github.event_name != 'schedule'
+        run: pnpm check && pnpm test
+      - name: Collect data
+        run: pnpm collect
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - run: pnpm build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v5
+      # Keeps the last good values for sources that fail, and keeps the
+      # repository active: GitHub stops schedules after 60 days without commits.
+      - name: Save new data
+        run: |
+          git add data/state.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: update"
+          git pull --rebase
+          git push

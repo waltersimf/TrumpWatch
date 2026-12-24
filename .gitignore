@@ -109,3 +109,6 @@ temp/
 *.sqlite
 *.sqlite3
 .project-config.json
+
+# Written by the collector on every run
+client/public/data.json

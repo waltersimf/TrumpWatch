@@ -8,8 +8,8 @@ import type { Dashboard } from './useDashboard';
 
 export function NewsScreen({ dashboard }: { dashboard: Dashboard }) {
   const [query, setQuery] = useState('');
-  const { news, refreshing, refresh } = dashboard;
-  const visible = useMemo(() => filterNews(news, query), [news, query]);
+  const { snapshot, refreshing, refresh } = dashboard;
+  const visible = useMemo(() => filterNews(snapshot?.news ?? [], query), [snapshot, query]);
 
   return (
     <View style={styles.screen}>
@@ -34,7 +34,7 @@ export function NewsScreen({ dashboard }: { dashboard: Dashboard }) {
         contentContainerStyle={contentStyle}
         data={visible}
         keyboardShouldPersistTaps="handled"
-        keyExtractor={(article) => String(article.id)}
+        keyExtractor={(article) => article.url}
         ListHeaderComponent={<ConnectionNotice dashboard={dashboard} />}
         ListEmptyComponent={
           dashboard.settled || query ? <Text style={styles.empty}>{query ? t.noMatches : t.noNews}</Text> : null

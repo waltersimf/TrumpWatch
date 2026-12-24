@@ -1,56 +1,59 @@
 # TrumpWatch
 
-TrumpWatch is a dashboard that tracks the current U.S. presidential term through **20 January 2029**. It combines a live countdown, FRED economic indicators, Trump-related news, verified quotes, government metrics, API health, and operational notifications.
+A countdown to the end of the U.S. presidential term on **20 January 2029**, with U.S. economic and government figures, Trump-related news and quotes. There is a website and a native Android app.
 
-## Repository layout
+- Website: <https://waltersimf.github.io/TrumpWatch/>
+- Privacy policy: <https://waltersimf.github.io/TrumpWatch/privacy.html>
+
+## How it works
+
+There is no server or database. Every hour a [GitHub Actions workflow](.github/workflows/publish.yml) collects the data, builds the site and publishes both to GitHub Pages. The site and the app read the same `data.json`.
 
 | Path | Purpose |
 |---|---|
-| `client/` | React 19 and Tailwind web dashboard |
-| `server/` | Express and tRPC backend, external-data services, and API health logic |
-| `drizzle/` | MySQL/TiDB schema for metrics, news, quotes, statuses, and reports |
-| `shared/` | Shared application constants and types |
-| `mobile-android/` | Native Expo/React Native Android application, home-screen widgets, background refresh, and Android tests |
+| `collector/` | Fetches the data; `quotes.json` is the quote archive |
+| `data/state.json` | Last values received, updated by the workflow |
+| `shared/` | Data format and countdown |
+| `client/` | React website |
+| `mobile-android/` | Expo / React Native Android app with home-screen widgets |
 
-## Web application
+A source that fails keeps its last values. Nothing is shown unless a source returned it.
 
-The web application uses React 19, Tailwind 4, Express 4, tRPC 11, Drizzle ORM, and Vitest.
+## Setup
+
+1. **Settings → Pages → Build and deployment → Source**: GitHub Actions.
+2. **Settings → Secrets and variables → Actions**: add `FRED_API_KEY`, a free key from <https://fredaccount.stlouisfed.org/apikeys>.
+3. **Actions → Collect data and publish → Run workflow**.
+
+The schedule works only on the default branch.
+
+## Development
 
 ```bash
 pnpm install
+pnpm collect   # writes client/public/data.json; economic data needs FRED_API_KEY
 pnpm dev
-pnpm test
+pnpm check && pnpm test
 ```
 
-The tests need a MySQL or MariaDB database in `DATABASE_URL`. **Use an empty local database, never production:** they write and delete rows. Apply the schema with `npx drizzle-kit migrate` first.
-
-### Privacy policy
-
-`client/public/privacy.html` is served at `/privacy.html` and linked from the app and the site. Update it whenever the data handling or the host changes; it names the current host and its analytics.
-
-### Data sources
-
-| Data | Source | Key |
-|---|---|---|
-| Economy, population | FRED | `FRED_API_KEY` |
-| National debt, federal spending | U.S. Treasury Fiscal Data | none |
-| Executive orders and other presidential documents | Federal Register | none |
-| News | The Conversation, ProPublica, KFF Health News feeds | none |
-| Quotes | Archive collected from the What Does Trump Think API, which has been down since September 2026 | none |
-
-Nothing is shown unless a source returned it. News sources are listed in `server/services/newsSources.ts`; check a publisher's reuse terms before adding one. `NEWS_API_KEY` is no longer used.
-
-The host stops the server when nobody visits. `server/services/refresh.ts` therefore refreshes outdated sources during the first dashboard request, waiting at most 8 seconds.
-
-## Android application
-
-The Android source is intentionally kept in `mobile-android/` so it can evolve independently from the web deployment.
+For the app:
 
 ```bash
 cd mobile-android
 npm install
-npm run check
-npm test
+npm run check && npm test
 ```
 
-The mobile application is fully native: it reads the production tRPC dashboard contract and renders Overview, News, and About screens in Ukrainian or English. Saved data stays available offline. It also includes countdown and economic home-screen widgets.
+## Data sources
+
+| Data | Source |
+|---|---|
+| Economy, population | FRED |
+| National debt, federal spending | U.S. Treasury Fiscal Data |
+| Executive orders and other presidential documents | Federal Register |
+| News | The Conversation, ProPublica, KFF Health News |
+| Quotes | Archive of the What Does Trump Think API, which has been down since September 2026 |
+
+News sources are listed in `collector/news.ts`. Check a publisher's reuse terms before adding one. KFF Health News allows only noncommercial use, and The Conversation may charge for commercial use.
+
+`client/public/privacy.html` describes how data is handled. Update it when that changes.

@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { PRODUCTION_BASE_URL } from '../config/production';
+import { SITE_URL } from '../config/site';
 import { openLink, SectionTitle } from './components';
 import { t } from './i18n';
 import { colors, contentStyle } from './theme';
@@ -15,7 +15,7 @@ const SOURCES = [
   { name: 'What Does Trump Think', url: 'https://whatdoestrumpthink.com/', body: t.quotesBody },
 ];
 
-const PRIVACY_POLICY_URL = `${PRODUCTION_BASE_URL}/privacy.html`;
+const PRIVACY_POLICY_URL = `${SITE_URL}/privacy.html`;
 
 export function AboutScreen() {
   return (

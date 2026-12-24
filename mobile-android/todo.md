@@ -74,3 +74,4 @@
 - [x] Показувати збережені дані офлайн
 - [x] Додати дисклеймер і джерела даних
 - [ ] Зібрати preview APK 1.1.0 та перевірити за `TESTING_ANDROID.md`
+- [x] Перейти з Manus на GitHub Pages і новий ідентифікатор `io.github.waltersimf.trumpwatch`

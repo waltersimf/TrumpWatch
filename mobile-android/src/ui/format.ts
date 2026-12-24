@@ -62,18 +62,13 @@ export function filterNews(articles: NewsArticle[], query: string): NewsArticle[
   const needle = query.trim().toLowerCase();
   if (!needle) return articles;
   return articles.filter((article) =>
-    [article.title, article.description, article.summary, article.source].some((text) =>
+    [article.title, article.description, article.source].some((text) =>
       text?.toLowerCase().includes(needle)
     )
   );
 }
 
-/**
- * The backend sleeps without visitors. Its first response is then the old data,
- * while that same request makes it start collecting new data.
- */
-export function isServerDataStale(snapshot: DashboardSnapshot, now = Date.now()): boolean {
-  if (snapshot.source !== 'live') return false;
-  const fetched = parseDate(snapshot.apiStatus.newsApi?.lastSuccessfulFetch);
-  return fetched !== null && now - fetched.getTime() > 60 * 60 * 1000;
+/** True when the hourly collection has stopped, so the reader should know. */
+export function isOutdated(snapshot: Pick<DashboardSnapshot, 'updatedAt'>, now = Date.now()): boolean {
+  return now - Date.parse(snapshot.updatedAt) > 24 * 60 * 60 * 1000;
 }
