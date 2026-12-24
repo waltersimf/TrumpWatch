@@ -24,6 +24,10 @@ pnpm test
 
 The tests need a MySQL or MariaDB database in `DATABASE_URL`. **Use an empty local database, never production:** they write and delete rows. Apply the schema with `npx drizzle-kit migrate` first.
 
+### Privacy policy
+
+`client/public/privacy.html` is served at `/privacy.html` and linked from the app and the site. Update it whenever the data handling or the host changes; it names the current host and its analytics.
+
 ### Data sources
 
 | Data | Source | Key |

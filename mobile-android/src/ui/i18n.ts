@@ -63,6 +63,9 @@ const en = {
   registerBody: 'Executive orders, proclamations and other documents signed by the president.',
   newsBody: 'News and analysis. Articles belong to their publishers and open on their sites.',
   quotesBody: 'An archive of quotes. The source does not provide dates or context.',
+  privacyTitle: 'Privacy',
+  privacyBody: 'The app has no accounts, ads or analytics. Downloaded data stays on your device.',
+  privacyLink: 'Privacy policy',
   version: 'Version',
 };
 
@@ -131,6 +134,9 @@ const uk: Strings = {
   registerBody: 'Укази, прокламації та інші документи, підписані президентом.',
   newsBody: 'Новини й аналітика. Статті належать видавцям і відкриваються на їхніх сайтах.',
   quotesBody: 'Архів цитат. Джерело не надає їхніх дат і контексту.',
+  privacyTitle: 'Приватність',
+  privacyBody: 'У застосунку немає акаунтів, реклами й аналітики. Завантажені дані зберігаються на вашому пристрої.',
+  privacyLink: 'Політика приватності',
   version: 'Версія',
 };
 

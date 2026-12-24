@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { PRODUCTION_BASE_URL } from '../config/production';
 import { openLink, SectionTitle } from './components';
 import { t } from './i18n';
 import { colors, contentStyle } from './theme';
@@ -13,6 +14,8 @@ const SOURCES = [
   { name: 'KFF Health News', url: 'https://kffhealthnews.org/', body: t.newsBody },
   { name: 'What Does Trump Think', url: 'https://whatdoestrumpthink.com/', body: t.quotesBody },
 ];
+
+const PRIVACY_POLICY_URL = `${PRODUCTION_BASE_URL}/privacy.html`;
 
 export function AboutScreen() {
   return (
@@ -30,6 +33,11 @@ export function AboutScreen() {
           <Text style={styles.body}>{source.body}</Text>
         </View>
       ))}
+      <SectionTitle>{t.privacyTitle}</SectionTitle>
+      <Text style={styles.body}>{t.privacyBody}</Text>
+      <Pressable accessibilityRole="link" accessibilityHint={t.opensBrowser} onPress={() => openLink(PRIVACY_POLICY_URL)} style={styles.link}>
+        <Text style={styles.linkLabel}>{t.privacyLink}</Text>
+      </Pressable>
       <Text style={styles.version}>{t.version} {Constants.expoConfig?.version}</Text>
     </ScrollView>
   );

@@ -151,6 +151,9 @@ export default function Home() {
             endorsed by the U.S. government, Donald Trump, or any political
             organization.
           </p>
+          <a href="/privacy.html" className="mt-2 inline-block text-xs text-slate-400 underline">
+            Privacy policy
+          </a>
         </div>
       </div>
     </div>
