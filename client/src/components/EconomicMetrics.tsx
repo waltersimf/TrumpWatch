@@ -86,8 +86,11 @@ export function EconomicMetrics({ metrics, fredStatus, isLoading }: EconomicMetr
 
       {/* Data Source Info */}
       <div className="text-slate-500 text-xs mt-4 p-3 bg-slate-900/50 rounded border border-slate-700">
-        <p>Data provided by Federal Reserve Economic Data (FRED).</p>
-        <p className="mt-1">Source observations update on FRED's release schedule; the cache attempts a refresh every 5 minutes.</p>
+        <p>
+          This product uses the FRED® API but is not endorsed or certified by the
+          Federal Reserve Bank of St. Louis.
+        </p>
+        <p className="mt-1">Source observations update on FRED's release schedule; the cache attempts a refresh every hour.</p>
         {fredStatus?.status === "failed" && (
           <p className="mt-2 text-amber-300" role="status">
             Live FRED refresh failed; values shown above are cached. {fredStatus.errorMessage ?? "Try again later."}

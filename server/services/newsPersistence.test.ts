@@ -1,8 +1,7 @@
-import { afterEach, describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect } from "vitest";
 import { eq } from "drizzle-orm";
 import { getDb, upsertNewsArticle, getLatestNewsArticles } from "../db";
 import { newsArticles } from "../../drizzle/schema";
-import { fetchPoliticalNews } from "./newsService";
 
 const createdUrls: string[] = [];
 
@@ -35,7 +34,7 @@ describe("News Persistence & Placeholder Rejection Integration Tests", () => {
       title: "Real Trump Policy Announcement",
       description: "Should be successfully persisted",
       url: validUrl,
-      source: "Reuters",
+      source: "ProPublica",
       publishedAt: new Date(),
     });
 
@@ -47,51 +46,5 @@ describe("News Persistence & Placeholder Rejection Integration Tests", () => {
 
     expect(foundValid).toBeDefined();
     expect(foundInvalid).toBeUndefined();
-  });
-
-  it("filters out placeholder URLs during NewsAPI ingestion", async () => {
-    const originalFetch = global.fetch;
-    const placeholderUrl = "https://example.com/newsapi-placeholder-" + Date.now();
-    const goodUrl = "https://apnews.com/article/trump-speech-" + Date.now();
-    createdUrls.push(goodUrl);
-
-    global.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        status: "ok",
-        totalResults: 2,
-        articles: [
-          {
-            source: { id: "ex", name: "Example News" },
-            author: "Tester",
-            title: "Donald Trump fake article",
-            description: "Placeholder description about Donald Trump",
-            url: placeholderUrl,
-            urlToImage: null,
-            publishedAt: new Date().toISOString(),
-            content: "Donald Trump spoke...",
-          },
-          {
-            source: { id: "ap", name: "Associated Press" },
-            author: "AP Writer",
-            title: "Donald Trump real speech",
-            description: "Real description about Donald Trump",
-            url: goodUrl,
-            urlToImage: null,
-            publishedAt: new Date().toISOString(),
-            content: "Donald Trump addressed the press...",
-          },
-        ],
-      }),
-    });
-
-    try {
-      await fetchPoliticalNews();
-      const articles = await getLatestNewsArticles(20);
-      expect(articles.some((a) => a.url === placeholderUrl)).toBe(false);
-      expect(articles.some((a) => a.url === goodUrl)).toBe(true);
-    } finally {
-      global.fetch = originalFetch;
-    }
   });
 });

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { appRouter } from "../routers";
 import type { TrpcContext } from "../_core/context";
@@ -7,7 +7,7 @@ import { newsArticles } from "../../drizzle/schema";
 
 const seededUrls: string[] = [];
 
-afterEach(async () => {
+afterAll(async () => {
   const db = await getDb();
   if (db) {
     for (const url of seededUrls) {
@@ -16,7 +16,6 @@ afterEach(async () => {
   }
   seededUrls.length = 0;
 });
-import { fetchPoliticalNews } from "../services/newsService";
 import { fetchRandomQuote } from "../services/quotesService";
 
 type AuthenticatedUser = NonNullable<TrpcContext["user"]>;
@@ -60,7 +59,7 @@ describe("Dashboard End-to-End & Regression Verification", () => {
       description: "President Trump outlines plan for growth.",
       content: "Donald Trump spoke about economic initiatives...",
       url: testUrl,
-      source: "Reuters",
+      source: "ProPublica",
       publishedAt: new Date(),
     });
 
@@ -80,38 +79,6 @@ describe("Dashboard End-to-End & Regression Verification", () => {
       expect(dashboardData.quote.quoteText.toLowerCase()).not.toContain("fallback");
     } else {
       expect(dashboardData.quote).toBeUndefined();
-    }
-  });
-
-  it("verifies normal startup service path populates Trump-only NewsAPI articles correctly", async () => {
-    const originalFetch = global.fetch;
-    global.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        status: "ok",
-        totalResults: 1,
-        articles: [
-          {
-            source: { id: "ap", name: "Associated Press" },
-            author: "AP Writer",
-            title: "Donald Trump addresses supporters",
-            description: "Trump shares vision for upcoming term.",
-            url: "https://example.com/startup-trump-" + Date.now(),
-            urlToImage: null,
-            publishedAt: new Date().toISOString(),
-            content: "Donald Trump addressed supporters...",
-          },
-        ],
-      }),
-    });
-
-    try {
-      await fetchPoliticalNews();
-      const articles = await caller.dashboard.getNews({ limit: 10 });
-      const found = articles.some(a => a.title.toLowerCase().includes("trump"));
-      expect(found).toBe(true);
-    } finally {
-      global.fetch = originalFetch;
     }
   });
 

@@ -46,6 +46,7 @@ function Countdown() {
 
 const METRIC_LABELS: Record<string, string> = {
   UNRATE: t.UNRATE, CPIAUCSL: t.CPIAUCSL, GDPC1: t.GDPC1, DGS10: t.DGS10,
+  FEDERAL_DEBT: t.FEDERAL_DEBT, FEDERAL_OUTLAYS: t.FEDERAL_OUTLAYS, POPULATION_ESTIMATE: t.POPULATION_ESTIMATE,
 };
 
 function MetricRow({ metric }: { metric: MetricCard }) {
@@ -85,9 +86,9 @@ function QuoteSection({ dashboard }: { dashboard: Dashboard }) {
       ) : (
         <Text style={styles.body}>{t.quoteUnavailable}</Text>
       )}
-      {quoteState === 'archive' || quoteState === 'failed' ? (
+      {quoteState === 'noOther' || quoteState === 'failed' ? (
         <Text accessibilityLiveRegion="polite" style={styles.quoteNotice}>
-          {quoteState === 'archive' ? t.quoteFromArchive : t.quoteFailed}
+          {quoteState === 'noOther' ? t.quoteNoOther : t.quoteFailed}
         </Text>
       ) : null}
       <View style={styles.actions}>
@@ -113,6 +114,14 @@ export function OverviewScreen({ dashboard, onShowNews }: { dashboard: Dashboard
         <>
           <SectionTitle>{t.economy}</SectionTitle>
           {snapshot.metrics.map((metric) => <MetricRow key={metric.key} metric={metric} />)}
+          {snapshot.governmentMetrics.length ? (
+            <>
+              <SectionTitle>{t.government}</SectionTitle>
+              {snapshot.governmentMetrics.map((metric) => (
+                <MetricRow key={metric.key} metric={{ ...metric, label: metric.name }} />
+              ))}
+            </>
+          ) : null}
           <QuoteSection dashboard={dashboard} />
           <SectionTitle>{t.latestNews}</SectionTitle>
           {news.length ? news.slice(0, 3).map((article) => <NewsItem key={article.id} article={article} compact />) : (

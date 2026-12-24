@@ -18,23 +18,9 @@ afterEach(async () => {
   createdUrls.length = 0;
 });
 
-type AuthenticatedUser = NonNullable<TrpcContext["user"]>;
-
 function createContext(): TrpcContext {
-  const user: AuthenticatedUser = {
-    id: 1,
-    openId: "broken-link-test-user",
-    email: "broken-link-test@example.com",
-    name: "Broken Link Test User",
-    loginMethod: "test",
-    role: "user",
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    lastSignedIn: new Date(),
-  };
-
   return {
-    user,
+    user: null,
     req: { protocol: "https", headers: {} } as TrpcContext["req"],
     res: {} as TrpcContext["res"],
   };
@@ -48,7 +34,7 @@ describe("Broken link report procedure", () => {
       title: "Donald Trump reportable article",
       description: "Test article used to verify reporting.",
       url: articleUrl,
-      source: "Reuters",
+      source: "ProPublica",
       publishedAt: new Date(),
     });
 
@@ -73,7 +59,7 @@ describe("Broken link report procedure", () => {
     await upsertNewsArticle({
       title: "Donald Trump article for URL validation",
       url: articleUrl,
-      source: "Associated Press",
+      source: "KFF Health News",
       publishedAt: new Date(),
     });
 

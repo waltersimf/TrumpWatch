@@ -65,16 +65,3 @@ export async function fetchRandomQuote(): Promise<InsertQuote | undefined> {
     return undefined;
   }
 }
-
-/** Schedule periodic quote fetches. Runs every 30 minutes. */
-export function scheduleQuoteUpdates(): void {
-  fetchRandomQuote().catch((error) =>
-    console.error("[TrumpQuotesAPI] Initial fetch failed:", error)
-  );
-
-  setInterval(() => {
-    fetchRandomQuote().catch((error) =>
-      console.error("[TrumpQuotesAPI] Scheduled fetch failed:", error)
-    );
-  }, 30 * 60 * 1000);
-}

@@ -1,116 +1,119 @@
 /**
- * Government Data Service
- * Aggregates federal open data metrics (Data.gov / USAspending / Treasury APIs)
+ * Government data service.
+ * Debt and spending come from the Treasury's Fiscal Data API, which needs no
+ * key. Population comes from FRED (series POPTHM, U.S. Bureau of Economic
+ * Analysis). Nothing is stored unless the source returned it.
  */
 
-import { getDb, updateApiStatus } from "../db";
-import { governmentMetrics, type InsertGovernmentMetric } from "../../drizzle/schema";
-import { eq } from "drizzle-orm";
-import { isValidGovernmentSourceUrl } from "./governmentUrl";
+import { updateApiStatus, upsertGovernmentMetric } from "../db";
+import type { InsertGovernmentMetric } from "../../drizzle/schema";
+import { fetchLatestObservation } from "./fredService";
+import { GOVERNMENT_SOURCE_URLS } from "./governmentUrl";
+import { singleFlight } from "./singleFlight";
 
-const DATAGOV_API_NAME = "DataGov";
+export const GOVERNMENT_API_NAME = "DataGov";
 
-const DEFAULT_GOVERNMENT_METRICS: InsertGovernmentMetric[] = [
-  {
+const TREASURY_BASE_URL =
+  "https://api.fiscaldata.treasury.gov/services/api/fiscal_service";
+
+type TreasuryRow = Record<string, string | null>;
+
+async function fetchLatestTreasuryRow(
+  path: string,
+  query: Record<string, string>
+): Promise<TreasuryRow> {
+  const url = new URL(`${TREASURY_BASE_URL}/${path}`);
+  for (const [name, value] of Object.entries(query)) url.searchParams.set(name, value);
+  url.searchParams.set("page[size]", "1");
+
+  const response = await fetch(url, {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) throw new Error(`Treasury API error ${response.status} for ${path}`);
+
+  const body = (await response.json()) as { data?: TreasuryRow[] };
+  const row = body.data?.[0];
+  if (!row) throw new Error(`Treasury API returned no rows for ${path}`);
+  return row;
+}
+
+function scaled(raw: string | null | undefined, divisor: number, digits: number): string {
+  const value = Number(raw);
+  if (!raw || !Number.isFinite(value) || value <= 0) {
+    throw new Error(`Unusable government value: ${raw}`);
+  }
+  return (value / divisor).toFixed(digits);
+}
+
+function requireDate(raw: string | null | undefined): string {
+  if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    throw new Error(`Unusable government date: ${raw}`);
+  }
+  return raw;
+}
+
+async function fetchFederalDebt(): Promise<InsertGovernmentMetric> {
+  const row = await fetchLatestTreasuryRow("v2/accounting/od/debt_to_penny", {
+    sort: "-record_date",
+  });
+  return {
     metricKey: "FEDERAL_DEBT",
     metricName: "Total Public Debt Outstanding",
-    value: "35.46",
-    date: "2026-06-30",
+    value: scaled(row.tot_pub_debt_out_amt, 1e12, 2),
+    date: requireDate(row.record_date),
     unit: "Trillions of USD",
-    sourceUrl: "https://fiscaldata.treasury.gov/americas-finance-guide/national-debt/",
-  },
-  {
+    sourceUrl: GOVERNMENT_SOURCE_URLS.debt,
+  };
+}
+
+async function fetchFederalOutlays(): Promise<InsertGovernmentMetric> {
+  // Each monthly statement has a year-to-date line for the previous fiscal
+  // year and, further down, one for the current year. Take the lower one.
+  const row = await fetchLatestTreasuryRow("v1/accounting/mts/mts_table_1", {
+    filter: "classification_desc:eq:Year-to-Date",
+    sort: "-record_date,-src_line_nbr",
+  });
+  return {
     metricKey: "FEDERAL_OUTLAYS",
     metricName: "Federal Outlays (FYTD)",
-    value: "4.92",
-    date: "2026-06-30",
+    value: scaled(row.current_month_gross_outly_amt, 1e12, 2),
+    date: requireDate(row.record_date),
     unit: "Trillions of USD",
-    sourceUrl: "https://fiscaldata.treasury.gov/americas-finance-guide/federal-spending/",
-  },
-  {
+    sourceUrl: GOVERNMENT_SOURCE_URLS.outlays,
+  };
+}
+
+async function fetchPopulation(): Promise<InsertGovernmentMetric> {
+  const observation = await fetchLatestObservation("POPTHM");
+  return {
     metricKey: "POPULATION_ESTIMATE",
     metricName: "U.S. Population Estimate",
-    value: "336.8",
-    date: "2026-01-01",
+    value: scaled(observation.value, 1e3, 1),
+    date: requireDate(observation.date),
     unit: "Millions",
-    sourceUrl: "https://www.census.gov/programs-surveys/popest.html",
-  },
-];
-
-export async function upsertGovernmentMetric(metric: InsertGovernmentMetric): Promise<void> {
-  const db = await getDb();
-  if (!db) return;
-
-  const lastUpdated = new Date();
-  // `metricKey` is unique in the production schema. A single atomic statement
-  // avoids the prior read-before-write query that intermittently failed during
-  // background refresh and incorrectly marked Data.gov as unavailable.
-  await db
-    .insert(governmentMetrics)
-    .values({ ...metric, lastUpdated })
-    .onDuplicateKeyUpdate({
-      set: {
-        metricName: metric.metricName,
-        value: metric.value,
-        date: metric.date,
-        unit: metric.unit,
-        sourceUrl: metric.sourceUrl,
-        lastUpdated,
-      },
-    });
+    sourceUrl: GOVERNMENT_SOURCE_URLS.population,
+  };
 }
 
-export async function getLatestGovernmentMetrics() {
-  const db = await getDb();
-  if (!db) {
-    return DEFAULT_GOVERNMENT_METRICS.map((m, idx) => ({
-      id: idx + 1,
-      ...m,
-      lastUpdated: new Date(),
-      createdAt: new Date(),
-    }));
-  }
-
-  const rows = (await db.select().from(governmentMetrics)).filter((row) =>
-    isValidGovernmentSourceUrl(row.sourceUrl)
+export const fetchGovernmentData = singleFlight(async () => {
+  const results = await Promise.allSettled(
+    [fetchFederalDebt, fetchFederalOutlays, fetchPopulation].map(async (load) =>
+      upsertGovernmentMetric(await load())
+    )
   );
-  if (rows.length === 0) {
-    for (const metric of DEFAULT_GOVERNMENT_METRICS) {
-      await upsertGovernmentMetric(metric);
-    }
-    return (await db.select().from(governmentMetrics)).filter((row) =>
-      isValidGovernmentSourceUrl(row.sourceUrl)
-    );
-  }
-
-  return rows;
-}
-
-export async function fetchGovernmentData(): Promise<void> {
-  try {
-    // Seed/refresh default open data metrics from Treasury/Census endpoints
-    for (const metric of DEFAULT_GOVERNMENT_METRICS) {
-      await upsertGovernmentMetric(metric);
-    }
-    await updateApiStatus(DATAGOV_API_NAME, "healthy");
-  } catch (error) {
-    console.error("[DataGov] Service error:", error);
-    await updateApiStatus(
-      DATAGOV_API_NAME,
-      "failed",
-      error instanceof Error ? error.message : "Unknown Data.gov error"
-    );
-  }
-}
-
-export function scheduleGovernmentDataUpdates(): void {
-  fetchGovernmentData().catch((error) =>
-    console.error("[DataGov] Initial fetch failed:", error)
+  const errors = results.flatMap((result) =>
+    result.status === "rejected" ? [String(result.reason?.message ?? result.reason)] : []
   );
 
-  setInterval(() => {
-    fetchGovernmentData().catch((error) =>
-      console.error("[DataGov] Scheduled fetch failed:", error)
-    );
-  }, 60 * 60 * 1000); // Every hour
-}
+  if (errors.length === 0) {
+    await updateApiStatus(GOVERNMENT_API_NAME, "healthy");
+    return;
+  }
+  console.error("[Government] Some figures were not refreshed:", errors);
+  await updateApiStatus(
+    GOVERNMENT_API_NAME,
+    errors.length < results.length ? "degraded" : "failed",
+    errors.join("; ")
+  );
+});

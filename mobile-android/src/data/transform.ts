@@ -154,11 +154,17 @@ export function normalizeNews(rawNews: unknown): NewsArticle[] {
     }));
 }
 
+/** Backends before 1.1 served hard-coded figures, recognizable by other links. */
+function isFetchedGovernmentUrl(url: unknown): boolean {
+  return typeof url === 'string' && /^https:\/\/(fiscaldata\.treasury\.gov\/datasets|fred\.stlouisfed\.org\/series)\//.test(url);
+}
+
 function normalizeGovernmentMetrics(rawMetrics: unknown): GovernmentMetric[] {
   if (!Array.isArray(rawMetrics)) return [];
   return rawMetrics
     .filter((metric): metric is Record<string, unknown> => Boolean(metric && typeof metric === 'object'))
     .filter((metric) => typeof metric.metricName === 'string' && metric.value !== undefined)
+    .filter((metric) => isFetchedGovernmentUrl(metric.sourceUrl))
     .map((metric) => ({
       key: String(metric.metricKey ?? metric.id ?? metric.metricName), name: String(metric.metricName), value: formatMetricValue(metric.value as string) ?? '—',
       unit: typeof metric.unit === 'string' ? metric.unit : null, date: typeof metric.date === 'string' ? metric.date : '',

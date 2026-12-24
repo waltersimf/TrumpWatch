@@ -31,7 +31,7 @@ export function GovernmentMetrics({
     <div className="space-y-4">
       <h2 className="text-2xl font-bold text-white mb-6">Government Open Data</h2>
       <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
-        {isLoading || metrics.length === 0 ? (
+        {isLoading ? (
           <>
             <Card className="p-4 bg-slate-800/50 border-slate-700">
               <Skeleton className="h-6 w-32 bg-slate-700 mb-3" />
@@ -44,6 +44,8 @@ export function GovernmentMetrics({
               <Skeleton className="h-4 w-20 bg-slate-700" />
             </Card>
           </>
+        ) : metrics.length === 0 ? (
+          <p className="text-sm text-slate-400">Government data is not available right now.</p>
         ) : (
           metrics.map((metric) => (
             <Card
@@ -66,7 +68,7 @@ export function GovernmentMetrics({
                 </div>
                 <div className="space-y-1 text-xs leading-snug">
                   <p className="text-slate-400">
-                    Source data: {new Date(metric.date).toLocaleDateString()}
+                    Source data: {new Date(metric.date).toLocaleDateString(undefined, { timeZone: "UTC" })}
                   </p>
                   {metric.sourceUrl && (
                     <a
@@ -86,10 +88,10 @@ export function GovernmentMetrics({
       </div>
 
       <div className="text-slate-500 text-xs mt-4 p-3 bg-slate-900/50 rounded border border-slate-700">
-        <p>Federal open data provided by Data.gov / US Treasury Fiscal Data.</p>
+        <p>Debt and spending: U.S. Treasury Fiscal Data. Population: U.S. Bureau of Economic Analysis via FRED.</p>
         {dataGovStatus?.status === "failed" && (
           <p className="mt-2 text-amber-300" role="status">
-            Data.gov sync encountered issues; showing cached public records.
+            The latest refresh failed; showing the last figures received.
           </p>
         )}
       </div>

@@ -31,9 +31,12 @@ export function formatMetric(metric: MetricCard, lang: Language = language): str
   const number = (input: number, digits: number) =>
     input.toLocaleString(LOCALES[lang], { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const unit = metric.unit?.toLowerCase() ?? '';
+  const { trillion, million } = strings[lang];
 
   if (unit === 'percent') return `${number(value, metric.key === 'DGS10' ? 2 : 1)}%`;
-  if (unit.startsWith('billions')) return `$${number(value / 1000, 2)} ${strings[lang].trillion}`;
+  if (unit.startsWith('billions')) return `$${number(value / 1000, 2)} ${trillion}`;
+  if (unit.startsWith('trillions')) return `$${number(value, 2)} ${trillion}`;
+  if (unit.startsWith('millions')) return `${number(value, 1)} ${million}`;
   return number(value, 1);
 }
 
@@ -46,7 +49,7 @@ export function formatPeriod(metric: MetricCard, lang: Language = language): str
     const quarter = Math.floor(date.getUTCMonth() / 3) + 1;
     return lang === 'uk' ? `${quarter} кв. ${year}` : `Q${quarter} ${year}`;
   }
-  const isMonthly = metric.key === 'UNRATE' || metric.key === 'CPIAUCSL';
+  const isMonthly = ['UNRATE', 'CPIAUCSL', 'POPULATION_ESTIMATE'].includes(metric.key);
   return date.toLocaleDateString(LOCALES[lang], {
     ...(isMonthly ? {} : { day: 'numeric' as const }),
     month: 'short',

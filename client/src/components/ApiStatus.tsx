@@ -46,9 +46,9 @@ export function ApiStatus({ fred, newsApi, quotesApi, dataGov }: ApiStatusProps)
 
   const apis = [
     { name: "FRED API", data: fred },
-    { name: "NewsAPI", data: newsApi },
+    { name: "News feeds", data: newsApi },
     { name: "Trump Quotes API", data: quotesApi },
-    { name: "Data.gov API", data: dataGov },
+    { name: "U.S. Treasury data", data: dataGov },
   ];
 
   return (

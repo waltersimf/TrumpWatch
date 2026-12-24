@@ -66,7 +66,7 @@ describe("Persisted government source link path", () => {
       value: "1.00",
       date: "2026-08-14",
       unit: "Test units",
-      sourceUrl: "https://fiscaldata.treasury.gov/americas-finance-guide/national-debt/",
+      sourceUrl: "https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/debt-to-the-penny",
     });
 
     state.data = await appRouter.createCaller(createContext()).dashboard.getDashboardData();
@@ -88,7 +88,7 @@ describe("Persisted government source link path", () => {
       sourceLinks.some(
         (link) =>
           link.getAttribute("href") ===
-          "https://fiscaldata.treasury.gov/americas-finance-guide/national-debt/"
+          "https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/debt-to-the-penny"
       )
     ).toBe(true);
   });

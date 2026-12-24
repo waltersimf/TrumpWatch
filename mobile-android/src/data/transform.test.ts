@@ -76,7 +76,7 @@ describe('TrumpWatch Android data transformation', () => {
         data: {
           json: {
             metrics: { UNRATE: [{ seriesName: 'Unemployment Rate', value: '4.1', unit: 'Percent', date: '2026-07-01' }] },
-            governmentMetrics: [{ metricKey: 'DEBT', metricName: 'Federal Debt', value: '37.1', unit: 'Trillion USD', date: '2026-08-01', sourceUrl: 'https://fiscaldata.treasury.gov/' }],
+            governmentMetrics: [{ metricKey: 'DEBT', metricName: 'Federal Debt', value: '37.1', unit: 'Trillion USD', date: '2026-08-01', sourceUrl: 'https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/debt-to-the-penny' }, { metricKey: 'OLD', metricName: 'Hard-coded', value: '35.46', unit: 'Trillions of USD', date: '2026-06-30', sourceUrl: 'https://fiscaldata.treasury.gov/americas-finance-guide/national-debt/' }],
             news: [{ id: 11, title: 'Trump policy update', description: 'Description', url: 'https://news.example.gov/article', source: 'News source', publishedAt: '2026-08-14T00:00:00.000Z', summary: 'Brief summary' }],
             quote: { id: 3, quoteText: 'A verified quote.', source: 'Archive', date: '2026-08-12' },
             notifications: [{ id: 4, title: 'API alert', message: 'A service is degraded', createdAt: '2026-08-14T01:00:00.000Z' }],

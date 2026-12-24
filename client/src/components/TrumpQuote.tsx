@@ -131,7 +131,7 @@ export function TrumpQuote({ quote, isLoading, onRefresh }: TrumpQuoteProps) {
 
       {/* Data Source Info */}
       <div className="text-slate-500 text-xs mt-6 p-3 bg-slate-900/50 rounded border border-slate-700">
-        Quotes provided by the What Does Trump Think API. Updates every 30 minutes.
+        Quotes come from an archive of the What Does Trump Think API. The source gives no dates or context.
       </div>
     </Card>
   );

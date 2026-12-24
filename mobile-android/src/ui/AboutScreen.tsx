@@ -6,7 +6,11 @@ import { colors, contentStyle } from './theme';
 
 const SOURCES = [
   { name: 'FRED, Federal Reserve Bank of St. Louis', url: 'https://fred.stlouisfed.org/', body: t.fredBody },
-  { name: 'NewsAPI', url: 'https://newsapi.org/', body: t.newsBody },
+  { name: 'U.S. Treasury Fiscal Data', url: 'https://fiscaldata.treasury.gov/', body: t.treasuryBody },
+  { name: 'Federal Register', url: 'https://www.federalregister.gov/presidential-documents', body: t.registerBody },
+  { name: 'The Conversation', url: 'https://theconversation.com/us', body: t.newsBody },
+  { name: 'ProPublica', url: 'https://www.propublica.org/', body: t.newsBody },
+  { name: 'KFF Health News', url: 'https://kffhealthnews.org/', body: t.newsBody },
   { name: 'What Does Trump Think', url: 'https://whatdoestrumpthink.com/', body: t.quotesBody },
 ];
 

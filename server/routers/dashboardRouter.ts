@@ -12,22 +12,23 @@ import {
   getLatestGovernmentMetrics,
   getLatestNewsArticles,
   getNewsArticleById,
-  getQuoteByExternalId,
   getRandomQuote,
   getApiStatus,
   getRecentNotifications,
 } from "../db";
+import { GOVERNMENT_API_NAME } from "../services/governmentDataService";
+import { NEWS_API_NAME } from "../services/newsService";
 import { isValidNewsArticleUrl } from "../services/newsUrl";
-import { fetchRandomQuote, QUOTES_API_NAME } from "../services/quotesService";
-import { calculateCountdown } from "../services/countdownService";
+import { QUOTES_API_NAME } from "../services/quotesService";
+import { refreshOutdatedSources } from "../services/refresh";
+import { calculateCountdown } from "@shared/term";
 
 export const dashboardRouter = router({
   /**
    * Get countdown data
    */
   getCountdown: publicProcedure.query(async () => {
-    const countdown = calculateCountdown();
-    return countdown;
+    return calculateCountdown();
   }),
 
   /**
@@ -118,27 +119,20 @@ export const dashboardRouter = router({
     }),
 
   /**
-   * Fetch and return a fresh verified Trump quote from the upstream source.
+   * Return another quote from the archive. The upstream quote API has been down
+   * for months, so a visitor's request must not wait for it; the scheduler
+   * still checks whether it has come back.
    */
-  refreshQuote: publicProcedure.mutation(async () => {
-    const refreshedQuote = await fetchRandomQuote();
-    if (refreshedQuote?.externalId) {
-      const persistedQuote = await getQuoteByExternalId(refreshedQuote.externalId);
+  refreshQuote: publicProcedure
+    .input(z.object({ currentId: z.number().int().optional() }).nullish())
+    .mutation(async ({ input }) => {
+      const quote = (await getRandomQuote(input?.currentId)) ?? null;
       return {
-        quote: persistedQuote ?? null,
-        refreshed: Boolean(persistedQuote),
+        quote,
+        refreshed: quote !== null && quote.id !== input?.currentId,
         apiStatus: await getApiStatus(QUOTES_API_NAME),
       };
-    }
-
-    // Preserve the existing verified quote when the upstream source is
-    // temporarily unavailable, while keeping the failure visible in status.
-    return {
-      quote: (await getRandomQuote()) ?? null,
-      refreshed: false,
-      apiStatus: await getApiStatus(QUOTES_API_NAME),
-    };
-  }),
+    }),
 
   /**
    * Get a random cached Trump quote
@@ -153,9 +147,9 @@ export const dashboardRouter = router({
    */
   getApiStatus: publicProcedure.query(async () => {
     const fredStatus = await getApiStatus("FRED");
-    const newsStatus = await getApiStatus("NewsAPI");
+    const newsStatus = await getApiStatus(NEWS_API_NAME);
     const quoteStatus = await getApiStatus(QUOTES_API_NAME);
-    const dataGovStatus = await getApiStatus("DataGov");
+    const dataGovStatus = await getApiStatus(GOVERNMENT_API_NAME);
 
     return {
       fred: fredStatus,
@@ -176,6 +170,8 @@ export const dashboardRouter = router({
    * Get full dashboard data (countdown + metrics + news + quote)
    */
   getDashboardData: publicProcedure.query(async () => {
+    await refreshOutdatedSources();
+
     const [countdown, metrics, governmentMetrics, news, quote, apiStatus, notifications] = await Promise.all([
       Promise.resolve(calculateCountdown()),
       getLatestEconomicMetrics(),
@@ -184,9 +180,9 @@ export const dashboardRouter = router({
       getRandomQuote(),
       Promise.all([
         getApiStatus("FRED"),
-        getApiStatus("NewsAPI"),
+        getApiStatus(NEWS_API_NAME),
         getApiStatus(QUOTES_API_NAME),
-        getApiStatus("DataGov"),
+        getApiStatus(GOVERNMENT_API_NAME),
       ]),
       getRecentNotifications(),
     ]);

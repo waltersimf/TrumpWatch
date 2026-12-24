@@ -11,7 +11,7 @@ const PLACEHOLDER_HOST_SUFFIXES = [".localhost", ".invalid", ".test"];
 
 /**
  * Returns true only for absolute HTTP(S) URLs that can identify a real news
- * source. NewsAPI may return placeholder, removed, or malformed URLs, so this
+ * source. Feeds may contain placeholder or malformed URLs, so this
  * guard is applied before persistence and again before presentation.
  */
 export function isValidNewsArticleUrl(value: unknown): value is string {

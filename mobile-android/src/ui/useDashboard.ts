@@ -14,7 +14,7 @@ import { isServerDataStale } from './format';
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 const WAKE_UP_RETRY_MS = 20 * 1000;
 
-export type QuoteState = 'idle' | 'loading' | 'archive' | 'failed';
+export type QuoteState = 'idle' | 'loading' | 'noOther' | 'failed';
 
 export function useDashboard() {
   const [snapshot, setSnapshot] = useState<DashboardSnapshot | null>(null);
@@ -98,13 +98,13 @@ export function useDashboard() {
   const nextQuote = useCallback(async () => {
     setQuoteState('loading');
     try {
-      const result = await refreshQuote();
+      const result = await refreshQuote(quote?.id);
       if (result.quote) setQuote(result.quote);
-      setQuoteState(result.refreshed ? 'idle' : result.quote ? 'archive' : 'failed');
+      setQuoteState(result.refreshed ? 'idle' : result.quote ? 'noOther' : 'failed');
     } catch {
       setQuoteState('failed');
     }
-  }, []);
+  }, [quote?.id]);
 
   return { snapshot, news, quote, quoteState, refreshing, failed, settled, refresh, nextQuote };
 }

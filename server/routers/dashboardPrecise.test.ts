@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { appRouter } from "../routers";
 import type { TrpcContext } from "../_core/context";
@@ -8,7 +8,7 @@ import { newsArticles, quotes } from "../../drizzle/schema";
 const seededUrls: string[] = [];
 const seededExternalIds: string[] = [];
 
-afterEach(async () => {
+afterAll(async () => {
   const db = await getDb();
   if (db) {
     for (const url of seededUrls) {
@@ -63,7 +63,7 @@ describe("Dashboard Precise Regression Suite", () => {
       description: "Trump outlined key economic priorities.",
       content: "Donald Trump discussed tax policy and economic growth...",
       url: testUrl,
-      source: "Reuters",
+      source: "ProPublica",
       publishedAt: new Date(),
     });
 

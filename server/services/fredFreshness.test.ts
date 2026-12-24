@@ -1,9 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const dbMocks = vi.hoisted(() => ({
+const dbMocks = vi.hoisted(() => {
+  process.env.FRED_API_KEY = "test-key"; // read when the module loads
+  return {
   upsertEconomicMetric: vi.fn(),
   updateApiStatus: vi.fn(),
-}));
+  };
+});
 
 vi.mock("../db", () => dbMocks);
 

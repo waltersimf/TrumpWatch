@@ -38,9 +38,9 @@ export default function Home() {
         };
       });
       if (result.refreshed) {
-        toast.success("New verified quote loaded.");
+        toast.success("New quote loaded.");
       } else {
-        toast.info("The quote source is unavailable; showing the last verified quote.");
+        toast.info("No other quote is available.");
       }
     },
     onError: (error) => {
@@ -53,7 +53,7 @@ export default function Home() {
   };
 
   const handleRefreshQuote = () => {
-    quoteRefreshMutation.mutate();
+    quoteRefreshMutation.mutate({ currentId: dashboardQuery.data?.quote?.id });
   };
 
   const isLoading =
@@ -143,7 +143,13 @@ export default function Home() {
             {new Date().toLocaleTimeString()}
           </p>
           <p className="mt-2 text-xs text-slate-600">
-            Data sources: FRED API, NewsAPI, Trump Quotes API, Data.gov
+            Data sources: FRED®, U.S. Treasury, Federal Register, The
+            Conversation, ProPublica, KFF Health News, What Does Trump Think
+          </p>
+          <p className="mt-2 text-xs text-slate-600">
+            TrumpWatch is an independent project. It is not affiliated with or
+            endorsed by the U.S. government, Donald Trump, or any political
+            organization.
           </p>
         </div>
       </div>

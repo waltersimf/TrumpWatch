@@ -26,6 +26,8 @@ describe('metric formatting', () => {
     expect(formatMetric(metric('UNRATE', '4', 'Percent', '2026-11-01'), 'en')).toBe('4.0%');
     expect(formatMetric(metric('DGS10', '4.99', 'Percent', '2026-12-17'), 'en')).toBe('4.99%');
     expect(formatMetric(metric('CPIAUCSL', '337.2', 'Index', '2026-11-01'), 'en')).toBe('337.2');
+    expect(formatMetric(metric('FEDERAL_DEBT', '40.87', 'Trillions of USD', '2026-12-22'), 'en')).toBe('$40.87 trn');
+    expect(plain(formatMetric(metric('POPULATION_ESTIMATE', '343.2', 'Millions', '2026-11-01'), 'uk'))).toBe('343,2 млн');
     expect(formatMetric(metric('UNRATE', null, 'Percent', '2026-11-01'), 'en')).toBeNull();
   });
 

@@ -1,6 +1,8 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { desc } from "drizzle-orm";
+import { isGovernmentSourceUrl } from "./services/governmentUrl";
+import { NEWS_SOURCE_NAMES } from "./services/newsSources";
 import { isValidNewsArticleUrl } from "./services/newsUrl";
 import {
   InsertUser,
@@ -141,11 +143,27 @@ export async function getLatestGovernmentMetrics() {
   const db = await getDb();
   if (!db) return [];
 
-  return await db
+  const rows = await db
     .select()
     .from(governmentMetrics)
-    .orderBy(desc(governmentMetrics.lastUpdated))
+    .orderBy(governmentMetrics.id)
     .limit(100);
+  return rows.filter((row) => isGovernmentSourceUrl(row.sourceUrl));
+}
+
+export async function upsertGovernmentMetric(
+  metric: InsertGovernmentMetric
+): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+
+  const { metricKey: _key, ...changes } = metric;
+  const lastUpdated = new Date();
+  // `metricKey` is unique, so a single statement inserts or updates the row.
+  await db
+    .insert(governmentMetrics)
+    .values({ ...metric, lastUpdated })
+    .onDuplicateKeyUpdate({ set: { ...changes, lastUpdated } });
 }
 
 export async function getLatestEconomicMetrics() {
@@ -196,7 +214,7 @@ export async function upsertEconomicMetric(
 }
 
 // News Articles Queries
-export function isTrumpRelatedNewsArticle(article: Pick<NewsArticle, "title" | "description">): boolean {
+export function isTrumpRelatedNewsArticle(article: { title: string; description: string | null }): boolean {
   const text = `${article.title} ${article.description ?? ""}`.toLowerCase();
   return text.includes("trump") || text.includes("donald trump");
 }
@@ -221,6 +239,8 @@ export async function getLatestNewsArticles(limit: number = 20) {
   const articles = await db
     .select()
     .from(newsArticles)
+    // Rows collected from sources that are no longer used stay hidden.
+    .where(inArray(newsArticles.source, NEWS_SOURCE_NAMES))
     .orderBy((t) => desc(t.publishedAt))
     .limit(Math.max(limit * 3, limit));
 
@@ -328,16 +348,18 @@ export async function getQuoteByExternalId(
   return rows[0];
 }
 
-export async function getRandomQuote(): Promise<Quote | undefined> {
+export async function getRandomQuote(
+  excludeId?: number
+): Promise<Quote | undefined> {
   const db = await getDb();
   if (!db) return undefined;
 
   const allQuotes = await db.select().from(quotes);
   const publishableQuotes = allQuotes.filter(isPublishableQuote);
-  if (publishableQuotes.length === 0) return undefined;
+  const others = publishableQuotes.filter((quote) => quote.id !== excludeId);
+  const candidates = others.length > 0 ? others : publishableQuotes;
 
-  const randomIndex = Math.floor(Math.random() * publishableQuotes.length);
-  return publishableQuotes[randomIndex];
+  return candidates[Math.floor(Math.random() * candidates.length)];
 }
 
 export async function upsertQuote(quote: InsertQuote): Promise<void> {

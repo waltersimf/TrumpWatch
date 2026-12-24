@@ -17,7 +17,7 @@ export type { DashboardSnapshot, MetricCard } from './transform';
 // installation never reuses an incomplete cached response from an older APK.
 const CACHE_KEY = 'trumpwatch.dashboard.snapshot.v5';
 const DASHBOARD_API_BASE_URL = PRODUCTION_BASE_URL;
-// The backend can be asleep, and a quote refresh waits up to 20 s upstream.
+// The backend can be asleep and needs time to start.
 const REQUEST_TIMEOUT_MS = 30_000;
 
 function trpcUrl(procedure: string, input?: Record<string, unknown>) {
@@ -43,7 +43,7 @@ function requestEnvelope(procedure: string, input?: Record<string, unknown>) {
   return request(trpcUrl(procedure, input), { headers: { Accept: 'application/json' } });
 }
 
-function mutate(procedure: string, input: Record<string, unknown> | null = null) {
+function mutate(procedure: string, input: Record<string, unknown> | null) {
   return request(`${DASHBOARD_API_BASE_URL}/api/trpc/${procedure}`, {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
@@ -87,8 +87,9 @@ export async function fetchNews(limit = 30): Promise<NewsArticle[]> {
   return normalizeNews(envelope.result?.data?.json);
 }
 
-export async function refreshQuote(): Promise<QuoteRefreshResult> {
-  return extractQuoteRefreshResult(await mutate('dashboard.refreshQuote'));
+export async function refreshQuote(currentId?: number): Promise<QuoteRefreshResult> {
+  const input = currentId === undefined ? null : { currentId };
+  return extractQuoteRefreshResult(await mutate('dashboard.refreshQuote', input));
 }
 
 export async function reportBrokenLink(article: Pick<NewsArticle, 'id' | 'url'>): Promise<void> {

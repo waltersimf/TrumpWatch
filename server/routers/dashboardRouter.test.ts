@@ -113,7 +113,7 @@ describe("Dashboard Router", () => {
     expect(dashboardData.governmentMetrics).not.toBeNull();
     dashboardData.governmentMetrics.forEach((metric) => {
       expect(metric.sourceUrl).toMatch(
-        /^https:\/\/(fiscaldata\.treasury\.gov|www\.census\.gov|data\.census\.gov)\//
+        /^https:\/\/(fiscaldata\.treasury\.gov|fred\.stlouisfed\.org)\//
       );
       expect(metric.sourceUrl).not.toContain("example.com");
     });

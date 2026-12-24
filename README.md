@@ -22,7 +22,21 @@ pnpm dev
 pnpm test
 ```
 
-The backend keeps quotes truthful: technical fallback strings are not displayed as quotes. Dashboard news is restricted to records that explicitly mention Trump, while government metrics use canonical Treasury and Census source pages.
+The tests need a MySQL or MariaDB database in `DATABASE_URL`. **Use an empty local database, never production:** they write and delete rows. Apply the schema with `npx drizzle-kit migrate` first.
+
+### Data sources
+
+| Data | Source | Key |
+|---|---|---|
+| Economy, population | FRED | `FRED_API_KEY` |
+| National debt, federal spending | U.S. Treasury Fiscal Data | none |
+| Executive orders and other presidential documents | Federal Register | none |
+| News | The Conversation, ProPublica, KFF Health News feeds | none |
+| Quotes | Archive collected from the What Does Trump Think API, which has been down since September 2026 | none |
+
+Nothing is shown unless a source returned it. News sources are listed in `server/services/newsSources.ts`; check a publisher's reuse terms before adding one. `NEWS_API_KEY` is no longer used.
+
+The host stops the server when nobody visits. `server/services/refresh.ts` therefore refreshes outdated sources during the first dashboard request, waiting at most 8 seconds.
 
 ## Android application
 

@@ -1,69 +1,13 @@
 import { useEffect, useState } from "react";
 import React from "react";
 import { Card } from "@/components/ui/card";
-
-interface CountdownData {
-  daysRemaining: number;
-  hoursRemaining: number;
-  minutesRemaining: number;
-  secondsRemaining: number;
-  totalSeconds: number;
-  percentageComplete: number;
-}
+import { calculateCountdown } from "@shared/term";
 
 export function CountdownTimer() {
-  const [countdown, setCountdown] = useState<CountdownData>({
-    daysRemaining: 0,
-    hoursRemaining: 0,
-    minutesRemaining: 0,
-    secondsRemaining: 0,
-    totalSeconds: 0,
-    percentageComplete: 0,
-  });
+  const [countdown, setCountdown] = useState(() => calculateCountdown());
 
   useEffect(() => {
-    const updateCountdown = () => {
-      const targetDate = new Date("2029-01-20T00:00:00Z");
-      const now = new Date();
-      const totalMs = targetDate.getTime() - now.getTime();
-
-      if (totalMs <= 0) {
-        setCountdown({
-          daysRemaining: 0,
-          hoursRemaining: 0,
-          minutesRemaining: 0,
-          secondsRemaining: 0,
-          totalSeconds: 0,
-          percentageComplete: 100,
-        });
-        return;
-      }
-
-      const totalSeconds = Math.floor(totalMs / 1000);
-      const daysRemaining = Math.floor(totalSeconds / (24 * 60 * 60));
-      const hoursRemaining = Math.floor(
-        (totalSeconds % (24 * 60 * 60)) / (60 * 60)
-      );
-      const minutesRemaining = Math.floor((totalSeconds % (60 * 60)) / 60);
-      const secondsRemaining = totalSeconds % 60;
-
-      const startDate = new Date("2025-01-20T00:00:00Z");
-      const totalDuration = targetDate.getTime() - startDate.getTime();
-      const elapsed = now.getTime() - startDate.getTime();
-      const percentageComplete = Math.min(100, (elapsed / totalDuration) * 100);
-
-      setCountdown({
-        daysRemaining,
-        hoursRemaining,
-        minutesRemaining,
-        secondsRemaining,
-        totalSeconds,
-        percentageComplete,
-      });
-    };
-
-    updateCountdown();
-    const interval = setInterval(updateCountdown, 1000);
+    const interval = setInterval(() => setCountdown(calculateCountdown()), 1000);
     return () => clearInterval(interval);
   }, []);
 

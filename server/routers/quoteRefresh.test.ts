@@ -1,69 +1,44 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { appRouter } from "../routers";
-import { getDb, upsertQuote } from "../db";
+import { getDb, getQuoteByExternalId, upsertQuote } from "../db";
 import { quotes } from "../../drizzle/schema";
 
-const createdExternalIds: string[] = [];
+const externalIds: string[] = [];
 
 afterEach(async () => {
   vi.restoreAllMocks();
   const db = await getDb();
   if (db) {
-    for (const externalId of createdExternalIds) {
+    for (const externalId of externalIds) {
       await db.delete(quotes).where(eq(quotes.externalId, externalId));
     }
   }
-  createdExternalIds.length = 0;
+  externalIds.length = 0;
 });
 
 describe("Manual quote refresh", () => {
-  it("fetches a fresh verified quote and restores healthy API status", async () => {
-    const quoteText = `Manual refresh quote ${Date.now()}`;
-    vi.spyOn(global, "fetch").mockResolvedValue(
-      new Response(JSON.stringify({ message: quoteText }), {
-        status: 200,
-        headers: { "content-type": "application/json" },
-      })
-    );
-
-    const caller = appRouter.createCaller({
-      user: null,
-      req: { protocol: "https", headers: {} } as any,
-      res: {} as any,
-    });
-    const result = await caller.dashboard.refreshQuote();
-
-    expect(result.refreshed).toBe(true);
-    expect(result.quote?.quoteText).toBe(quoteText);
-    expect(result.quote?.source).toBe("What Does Trump Think API");
-    expect(result.apiStatus?.status).toBe("healthy");
-
-    if (result.quote?.externalId) {
-      createdExternalIds.push(result.quote.externalId);
+  it("returns a different archived quote without calling the upstream API", async () => {
+    for (const name of ["one", "two"]) {
+      const externalId = `archive-${name}-${Date.now()}`;
+      externalIds.push(externalId);
+      await upsertQuote({ quoteText: `Archived remark ${name}.`, source: "What Does Trump Think API", externalId });
     }
-  });
-
-  it("returns a cached verified quote when the upstream source is temporarily unavailable", async () => {
-    const externalId = `manual-refresh-fallback-${Date.now()}`;
-    createdExternalIds.push(externalId);
-    await upsertQuote({
-      quoteText: "A verified cached quote for temporary outage handling.",
-      source: "What Does Trump Think API",
-      externalId,
-    });
-
-    vi.spyOn(global, "fetch").mockRejectedValue(new Error("temporary upstream outage"));
-
+    const current = await getQuoteByExternalId(externalIds[0]);
+    const fetchMock = vi.spyOn(global, "fetch");
     const caller = appRouter.createCaller({
       user: null,
       req: { protocol: "https", headers: {} } as any,
       res: {} as any,
     });
-    const result = await caller.dashboard.refreshQuote();
 
-    expect(result.refreshed).toBe(false);
-    expect(result.quote).toBeDefined();
-    expect(result.apiStatus?.status).toBe("failed");
+    for (let i = 0; i < 10; i++) {
+      const result = await caller.dashboard.refreshQuote({ currentId: current!.id });
+      expect(result.refreshed).toBe(true);
+      expect(result.quote?.id).not.toBe(current!.id);
+    }
+    // Apps released earlier send null.
+    expect((await caller.dashboard.refreshQuote(null)).quote).not.toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

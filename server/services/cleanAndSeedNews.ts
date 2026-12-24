@@ -20,7 +20,7 @@ async function run() {
   await db.delete(newsArticles);
   console.log("Cleared all articles.");
 
-  console.log("Fetching fresh Trump-related news from NewsAPI...");
+  console.log("Fetching fresh Trump-related news from the configured sources...");
   await fetchPoliticalNews();
 
   const articles = await getLatestNewsArticles(10);

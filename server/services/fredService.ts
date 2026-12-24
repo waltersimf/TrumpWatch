@@ -5,6 +5,7 @@
 
 import { upsertEconomicMetric, updateApiStatus } from "../db";
 import type { InsertEconomicMetric } from "../../drizzle/schema";
+import { singleFlight } from "./singleFlight";
 
 const FRED_BASE_URL = "https://api.stlouisfed.org/fred";
 const FRED_API_KEY = process.env.FRED_API_KEY;
@@ -40,7 +41,7 @@ function buildObservationsUrl(seriesId: string): string {
   return url.toString();
 }
 
-async function fetchLatestObservation(seriesId: string): Promise<FredObservation> {
+export async function fetchLatestObservation(seriesId: string): Promise<FredObservation> {
   const response = await fetch(buildObservationsUrl(seriesId), {
     headers: { Accept: "application/json" },
     signal: AbortSignal.timeout(15_000),
@@ -70,7 +71,7 @@ async function fetchLatestObservation(seriesId: string): Promise<FredObservation
   return observation;
 }
 
-export async function fetchFredData(): Promise<void> {
+export const fetchFredData = singleFlight(async () => {
   if (!FRED_API_KEY) {
     console.warn("[FRED] API key not configured");
     await updateApiStatus("FRED", "failed", "API key not configured");
@@ -119,18 +120,4 @@ export async function fetchFredData(): Promise<void> {
       firstError ?? "No FRED indicators could be refreshed"
     );
   }
-}
-
-/**
- * Schedule periodic FRED data fetches.
- * Runs every 5 minutes.
- */
-export function scheduleFredUpdates(): void {
-  fetchFredData().catch((error) => console.error("[FRED] Initial fetch failed:", error));
-
-  setInterval(() => {
-    fetchFredData().catch((error) =>
-      console.error("[FRED] Scheduled fetch failed:", error)
-    );
-  }, 5 * 60 * 1000);
-}
+});

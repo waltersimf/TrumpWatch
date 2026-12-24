@@ -269,8 +269,8 @@ export function NewsFeed({ articles, isLoading, onSearch }: NewsFeedProps) {
 
       {/* Data Source Info */}
       <div className="text-slate-500 text-xs mt-4 p-3 bg-slate-900/50 rounded border border-slate-700">
-        News provided by NewsAPI. Updates every 15 minutes. AI summaries
-        generated automatically.
+        Headlines from the Federal Register, The Conversation, ProPublica and
+        KFF Health News. Articles belong to their publishers.
       </div>
     </div>
   );
